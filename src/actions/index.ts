@@ -1,13 +1,6 @@
 // Server actions of the site (Astro Actions). The contact request is the single mutation.
 import { ActionError, defineAction } from "astro:actions";
-import {
-  CONTACT_FROM_EMAIL,
-  CONTACT_TO_EMAIL,
-  DATA_DIR,
-  MAILJET_API_KEY,
-  MAILJET_API_SECRET,
-  MAIL_MODE,
-} from "astro:env/server";
+import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, DATA_DIR, MAIL_MODE, RESEND_API_KEY } from "astro:env/server";
 
 import { handleContact } from "@/lib/contact/handle";
 import { contactSchema } from "@/lib/contact/schema";
@@ -21,9 +14,8 @@ export const server = {
         const result = await handleContact(input, {
           mode: MAIL_MODE,
           dataDir: DATA_DIR,
-          mailjet: {
-            apiKey: MAILJET_API_KEY,
-            apiSecret: MAILJET_API_SECRET,
+          resend: {
+            apiKey: RESEND_API_KEY,
             from: CONTACT_FROM_EMAIL,
             to: CONTACT_TO_EMAIL,
           },

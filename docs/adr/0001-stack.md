@@ -16,7 +16,7 @@ The previous site was a Next.js 14 application with a PostgreSQL database (profi
 | Styles | the site's own design system in cascade layers, Tailwind CSS (theme and utilities, no preflight) | 4.3.3 |
 | Server | Express with helmet, express-rate-limit, pino and pino-http | 5.3.0, 8.3.0, 8.7.1, 10.4.0, 11.0.0 |
 | Mutation | one Astro Action (`contact.send`) | Astro 7.4.14 |
-| Email | Mailjet Send API v3.1 called with `fetch`, no SDK | |
+| Email | Resend HTTP API called with `fetch` (as in CRM-Tool), one key limited to sending | |
 | Images | `astro:assets` with sharp | 0.35.6 |
 | Sitemap | `@astrojs/sitemap` | 3.7.7 |
 | Tests | Vitest (unit), Playwright (journeys) | 5.0.5, 1.64.1 |

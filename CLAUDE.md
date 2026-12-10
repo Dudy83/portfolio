@@ -10,7 +10,7 @@ The design was validated on a mockup on 2026-12-10 (direction "Mur d'écrans"). 
 - **React 19** islands only where a block is interactive, built with **shadcn/ui** components (`src/components/ui`, Radix through `radix-ui`), **react-hook-form** + **Zod 4** for the contact wizard.
 - **Tailwind CSS 4** (theme and utilities only, no preflight) next to the site's own design system (`src/styles/site.css`).
 - **Express 5** server (`server/index.ts`): `helmet`, `express-rate-limit`, `pino`, static files, then the Astro handler (actions).
-- **Astro Actions** for the single mutation of the site (the contact request). No database: the blog is a Markdown content collection, contact requests are emailed through Mailjet and appended to a JSON lines file.
+- **Astro Actions** for the single mutation of the site (the contact request). No database: the blog is a Markdown content collection, contact requests are emailed through Resend and appended to a JSON lines file.
 - Tests: **Vitest** (unit), **Playwright** (journeys). Delivery: `Dockerfile` + `docker-compose.prod.yml`.
 
 The usual stack of Guillaume's applications (React + Vite, Express + tRPC, Prisma, Better-Auth) is kept wherever this site has the need; a content site has no accounts, no database and one mutation, so Astro replaces Vite + React Router, and an Astro Action replaces tRPC (ADR 0001).
@@ -50,4 +50,4 @@ The usual stack of Guillaume's applications (React + Vite, Express + tRPC, Prism
 | `pnpm format` | Prettier (double quotes, 110 columns, Astro plugin) |
 | `pnpm test` / `pnpm e2e` | Vitest / Playwright journeys against a running production server (`E2E_BASE_URL`, started with `MAIL_MODE=dry-run`) |
 | `pnpm build` | type check, then static pages in `dist/client` and the server entry in `dist/server` |
-| `pnpm start` | production server (`node server/index.ts`, reads `PORT`, `MAIL_MODE`, `DATA_DIR` and the Mailjet variables) |
+| `pnpm start` | production server (`node server/index.ts`, reads `PORT`, `MAIL_MODE`, `DATA_DIR`, `RESEND_API_KEY` and the sender and recipient addresses) |
