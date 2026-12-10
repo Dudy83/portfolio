@@ -1,5 +1,5 @@
 ---
-title: "Éthique de l'IA : Défis et Considérations"
+title: "Éthique de l'IA : Défis et Considérations"
 summary: "Un regard sur les défis éthiques de l'IA."
 cover: "../../assets/blog/ethic.jpg"
 author: "Guillaume Zehren"
@@ -12,9 +12,9 @@ Alors que la technologie IA progresse, les considérations éthiques deviennent 
 
 ### Principaux Enjeux
 
-- **Vie privée** : Gestion des données personnelles et consentement des utilisateurs.
-- **Biais algorithmiques** : Risques d'injustices dans la prise de décision automatisée.
-- **Impact sur l'emploi** : Substitution des tâches humaines par l'IA.
+- **Vie privée** : Gestion des données personnelles et consentement des utilisateurs.
+- **Biais algorithmiques** : Risques d'injustices dans la prise de décision automatisée.
+- **Impact sur l'emploi** : Substitution des tâches humaines par l'IA.
 
 > "Le développement responsable de l'IA nécessite une prise en compte sérieuse des défis éthiques."
 

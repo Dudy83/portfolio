@@ -1,0 +1,100 @@
+---
+import { methodSection, methodSteps } from "@/data/method";
+import "@/styles/sections/method.css";
+---
+
+<section class="mt on-night" id="methode" aria-labelledby={methodSection.id}>
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 class="sec-title display" id={methodSection.id}>
+        {methodSection.title}
+      </h2>
+      <p class="sec-note mt-note">
+        <span class="mt-note-lead">{methodSection.noteLead}</span>
+        {methodSection.note}
+      </p>
+    </header>
+
+    <div class="mt-flow" data-reveal>
+      <div class="mt-rail" aria-hidden="true">
+        <span class="mt-rail-fill"></span>
+        <span class="mt-rail-head">
+          <i></i>
+        </span>
+      </div>
+      <ol class="mt-steps">
+        {methodSteps.map((step) => (
+          <li class="mt-step">
+            <span class="mt-node" aria-hidden="true" />
+            <p class="mt-num display" aria-hidden="true">
+              {step.number}
+            </p>
+            <h3 class="mt-title display">{step.title}</h3>
+            <p class="mt-text">{step.text}</p>
+            <div class="mt-ticket">
+              <div class="mt-tk-head">
+                {step.ticket.head.kind === "event" ? (
+                  <>
+                    <p class="mt-tk-main">
+                      <b>{step.ticket.head.title}</b>
+                      <span>{step.ticket.head.detail}</span>
+                    </p>
+                    <span class="mt-chip mt-chip--lime">{step.ticket.head.chip}</span>
+                  </>
+                ) : (
+                  <>
+                    <span class="mt-url">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="9" rx="2.5" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                      </svg>
+                      {step.ticket.head.url}
+                    </span>
+                    {step.ticket.head.online && (
+                      <span class="mt-online">
+                        <i aria-hidden="true" />
+                        {step.ticket.head.online}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <ul class="mt-tk-rows">
+                {step.ticket.rows.map((row) => (
+                  <li>
+                    <span>{row.label}</span>
+                    {row.end === "bar" && (
+                      <span class="mt-bar" aria-hidden="true">
+                        <i />
+                      </span>
+                    )}
+                    {row.end === "chip-lime" && <span class="mt-chip mt-chip--lime">{row.chip}</span>}
+                    {row.end === "chip-line" && <span class="mt-chip mt-chip--line">{row.chip}</span>}
+                    {row.end === "tick" && (
+                      <span class="mt-tick" aria-hidden="true">
+                        <svg class="ico">
+                          <use href="#i-check" />
+                        </svg>
+                      </span>
+                    )}
+                    {row.end === "tick-more" && (
+                      <span class="mt-tick mt-tick--more" aria-hidden="true">
+                        <svg class="ico">
+                          <use href="#i-plus" />
+                        </svg>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/method.ts";
+</script>

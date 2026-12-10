@@ -19,7 +19,7 @@
   --color-on-night: #f7f7f4;
   --color-muted-night: #9c9fa7;
   --color-error: #b3261e;
-  --font-display: 'Clash Display', 'Switzer', system-ui, sans-serif;
-  --font-sans: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: "Clash Display", "Switzer", system-ui, sans-serif;
+  --font-sans: "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-site: cubic-bezier(0.16, 1, 0.3, 1);
 }

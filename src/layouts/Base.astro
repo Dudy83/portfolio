@@ -1,26 +1,36 @@
 ---
-import '@/styles/global.css';
+// Document shell of every page: head (SEO, fonts), icon sprite, navigation, footer, base script.
+import { site } from "@/data/site";
+
+import "@/styles/global.css";
 
 interface Props {
   title?: string;
   description?: string;
   /** Path of the page, used for the canonical link. Defaults to the current pathname. */
   path?: string;
-  /** Root-relative URL of the social image. */
+  /** Root-relative URL of the social image (1200 x 630). */
   image?: string;
+  /** Open Graph type of the page. */
+  type?: "website" | "article";
   noindex?: boolean;
 }
 
 const {
-  title = 'Guillaume Zehren · Développeur fullstack freelance, applications web sur mesure',
-  description = 'Outils métier, plateformes de réservation, sites qui convertissent. Un seul interlocuteur, de la première maquette à la mise en production.',
+  title = site.title,
+  description = site.description,
   path = Astro.url.pathname,
-  image = '/og.jpg',
+  image = "/og.jpg",
+  type = "website",
   noindex = false,
 } = Astro.props;
 
 const canonical = new URL(path, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
+const year = new Date().getFullYear();
+const { nav, footer } = site;
+const external = (href: string) =>
+  href.startsWith("/#") || href === "/" ? {} : { target: "_blank", rel: "noopener" };
 ---
 
 <!doctype html>
@@ -33,59 +43,99 @@ const socialImage = new URL(image, Astro.site).href;
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#f7f7f4" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content="Guillaume Zehren" />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/clash-display-200-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/switzer-100-900.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    {!noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
     <script is:inline>
-      document.documentElement.classList.add('js');
+      document.documentElement.classList.add("js");
     </script>
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Aller au contenu</a>
+    <a class="skip" href="#main">
+      {site.skipLink}
+    </a>
     <div id="top"></div>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-      <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M9 7h8v8"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path>
+      </symbol>
     </svg>
 
     <header class="nav">
       <div class="wrap nav-in">
-        <a class="brand" href="/" aria-label="Guillaume Zehren, haut de page">
-          <span class="brand-mark" aria-hidden="true">GZ</span>
-          <span>Guillaume Zehren</span>
+        <a class="brand" href="/" aria-label={site.brandLabel}>
+          <span class="brand-mark" aria-hidden="true">
+            GZ
+          </span>
+          <span>{site.name}</span>
         </a>
-        <nav class="nav-links" aria-label="Navigation principale">
-          <a href="/#realisations">Réalisations</a>
-          <a href="/#services">Services</a>
-          <a href="/#experience">Expérience</a>
-          <a href="/#questions">Questions</a>
-          <a href="/blog">Blog</a>
+        <nav class="nav-links" aria-label={nav.label}>
+          {nav.links.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
         </nav>
-        <a class="nav-cta" href="/#contact">Démarrer un projet</a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
+        <a class="nav-cta" href={nav.cta.href}>
+          {nav.cta.label}
+        </a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu"
+          aria-label={nav.open}
+          data-label-open={nav.open}
+          data-label-close={nav.close}
+        >
+          <span></span>
+          <span></span>
+        </button>
       </div>
-      <nav class="menu" id="menu" aria-label="Menu" hidden>
-        <a class="menu-link" href="/#realisations">Réalisations <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="menu-link" href="/#services">Services <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="menu-link" href="/#experience">Expérience <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="menu-link" href="/#questions">Questions <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="menu-link" href="/blog">Blog <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="menu-link" href="/#contact">Contact <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn" href="/#contact"><span>Démarrer un projet</span><span class="btn-disc" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+      <nav class="menu" id="menu" aria-label={nav.menuLabel} hidden>
+        {[...nav.links, nav.contact].map((link) => (
+          <a class="menu-link" href={link.href}>
+            {link.label}{" "}
+            <svg class="ico" aria-hidden="true">
+              <use href="#i-arrow" />
+            </svg>
+          </a>
+        ))}
+        <a class="btn" href={nav.cta.href}>
+          <span>{nav.cta.label}</span>
+          <span class="btn-disc" aria-hidden="true">
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+          </span>
+        </a>
       </nav>
     </header>
 
@@ -97,36 +147,44 @@ const socialImage = new URL(image, Astro.site).href;
       <div class="wrap">
         <div class="footer-top">
           <div class="footer-brand">
-            <a class="brand" href="/" aria-label="Guillaume Zehren, haut de page">
-              <span class="brand-mark" aria-hidden="true">GZ</span>
-              <span>Guillaume Zehren</span>
+            <a class="brand" href="/" aria-label={site.brandLabel}>
+              <span class="brand-mark" aria-hidden="true">
+                GZ
+              </span>
+              <span>{site.name}</span>
             </a>
-            <p>Développeur web depuis 2020, freelance depuis 2024</p>
+            <p>{footer.tagline}</p>
           </div>
-          <nav class="footer-nav" aria-label="Pied de page">
+          <nav class="footer-nav" aria-label={footer.label}>
             <ul>
-              <li><a href="/#realisations">Réalisations</a></li>
-              <li><a href="/#services">Services</a></li>
-              <li><a href="/#experience">Expérience</a></li>
-              <li><a href="/#questions">Questions</a></li>
-              <li><a href="/blog">Blog</a></li>
-              <li><a href="/#contact">Contact</a></li>
+              {[...nav.links, nav.contact].map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
             </ul>
             <ul>
-              <li><a href="https://github.com/Dudy83" target="_blank" rel="noopener">GitHub</a></li>
-              <li><a href="/files/cv/gz.pdf" target="_blank" rel="noopener">CV</a></li>
+              {footer.external.map((link) => (
+                <li>
+                  <a href={link.href} {...external(link.href)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
         <div class="footer-bottom">
-          <p>© 2026 Guillaume Zehren</p>
-          <p>Les écrans d’Atelier Copro montrent l’interface avec des données fictives.</p>
+          <p>
+            © {year} {footer.owner}
+          </p>
+          <p>{footer.note}</p>
         </div>
       </div>
     </footer>
 
     <script>
-      import '@/scripts/base.ts';
+      import "@/scripts/base.ts";
     </script>
   </body>
 </html>

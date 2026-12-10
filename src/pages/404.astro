@@ -1,0 +1,39 @@
+---
+// Page shown for any unknown address (the server answers it with the 404 status).
+import { site } from "@/data/site";
+import Base from "@/layouts/Base.astro";
+
+import "@/styles/sections/not-found.css";
+
+const { notFound } = site;
+---
+
+<Base title={notFound.metaTitle} path="/404" noindex>
+  <section class="nf">
+    <div class="wrap nf-in">
+      <div class="nf-main">
+        <h1 class="nf-title display">{notFound.title}</h1>
+        <p class="nf-text">{notFound.text}</p>
+        <div class="nf-actions">
+          <a class="btn" href={notFound.home.href}>
+            <span>{notFound.home.label}</span>
+            <span class="btn-disc" aria-hidden="true">
+              <svg class="ico">
+                <use href="#i-arrow"></use>
+              </svg>
+              <svg class="ico">
+                <use href="#i-arrow"></use>
+              </svg>
+            </span>
+          </a>
+          <a class="link" href={notFound.blog.href}>
+            {notFound.blog.label}
+          </a>
+        </div>
+      </div>
+      <p class="nf-code display" aria-hidden="true">
+        {notFound.code}
+      </p>
+    </div>
+  </section>
+</Base>

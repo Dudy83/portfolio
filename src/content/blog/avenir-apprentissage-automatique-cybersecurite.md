@@ -12,9 +12,9 @@ L'apprentissage automatique joue un rôle crucial dans l'amélioration des mesur
 
 ### Avantages et Défis
 
-- **Détection des menaces** : Identification rapide des anomalies et des schémas suspects.
-- **Automatisation de la réponse** : Réduction du temps de réaction face aux cyberattaques.
-- **Prédiction des failles** : Anticipation des faiblesses avant qu'elles ne soient exploitées.
+- **Détection des menaces** : Identification rapide des anomalies et des schémas suspects.
+- **Automatisation de la réponse** : Réduction du temps de réaction face aux cyberattaques.
+- **Prédiction des failles** : Anticipation des faiblesses avant qu'elles ne soient exploitées.
 
 > "L'intégration de l'IA en cybersécurité pourrait transformer la défense numérique."
 

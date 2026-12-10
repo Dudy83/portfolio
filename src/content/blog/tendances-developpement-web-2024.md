@@ -8,11 +8,11 @@ publishedAt: "2025-05-29"
 
 ## Tendances du Développement Web en 2024
 
-Le développement web évolue constamment, avec de nouvelles technologies et cadres émergents chaque année. En 2024, les tendances majeures incluent :
+Le développement web évolue constamment, avec de nouvelles technologies et cadres émergents chaque année. En 2024, les tendances majeures incluent :
 
-- **Frameworks émergents** : Next.js et Svelte gagnent en popularité.
-- **Progressive Web Apps (PWA)** : Amélioration de l'expérience utilisateur.
-- **Accessibilité et UX** : Focus accru sur l'inclusivité des sites web.
+- **Frameworks émergents** : Next.js et Svelte gagnent en popularité.
+- **Progressive Web Apps (PWA)** : Amélioration de l'expérience utilisateur.
+- **Accessibilité et UX** : Focus accru sur l'inclusivité des sites web.
 
 ### L'Impact de l'IA sur le Web
             

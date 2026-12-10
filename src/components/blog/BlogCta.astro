@@ -1,0 +1,61 @@
+---
+// Call to action that closes the blog pages: the lime stage of the home page's contact section.
+import { Image } from "astro:assets";
+
+import portrait from "@/assets/guillaume.webp";
+import { blog } from "@/data/blog";
+
+import "@/styles/sections/blog.css";
+
+const { cta, author } = blog;
+---
+
+<section class="bl-cta" aria-labelledby="bl-cta-title">
+  <div class="wrap bl-cta__in">
+    <h2 class="bl-cta__title display" id="bl-cta-title" data-reveal>
+      {cta.title}
+    </h2>
+    <div class="bl-cta__side" data-reveal style="--d:.08s">
+      <p class="bl-cta__lead">{cta.lead}</p>
+      <ul class="bl-cta__proofs">
+        {cta.proofs.map((proof) => (
+          <li>
+            <span class="bl-cta__tick" aria-hidden="true">
+              <svg class="ico" focusable="false">
+                <use href="#i-check"></use>
+              </svg>
+            </span>
+            <span>{proof}</span>
+          </li>
+        ))}
+      </ul>
+      <a class="btn" href={cta.href}>
+        <span>{cta.button}</span>
+        <span class="btn-disc" aria-hidden="true">
+          <svg class="ico" focusable="false">
+            <use href="#i-arrow"></use>
+          </svg>
+          <svg class="ico" focusable="false">
+            <use href="#i-arrow"></use>
+          </svg>
+        </span>
+      </a>
+    </div>
+    <div class="bl-cta__me" data-reveal style="--d:.14s">
+      <Image
+        class="bl-cta__photo"
+        src={portrait}
+        alt=""
+        width={48}
+        height={48}
+        densities={[1, 2]}
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="bl-cta__who">
+        <span class="bl-cta__name">{author.name}</span>
+        <span class="bl-cta__role">{author.role}</span>
+      </p>
+    </div>
+  </div>
+</section>

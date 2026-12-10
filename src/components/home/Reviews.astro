@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+
+import { reviews, reviewsSection } from "@/data/reviews";
+import "@/styles/sections/reviews.css";
+
+// Displayed width of the browser window of each card (it is the width of the cell, minus its margins).
+const siteSizes = {
+  a: "(min-width: 1290px) 700px, (min-width: 960px) 54vw, (min-width: 640px) 90vw, 100vw",
+  b: "(min-width: 1290px) 500px, (min-width: 960px) 38vw, (min-width: 640px) 45vw, 100vw",
+  c: "(min-width: 1290px) 500px, (min-width: 960px) 38vw, (min-width: 640px) 45vw, 100vw",
+  d: "(min-width: 1290px) 560px, (min-width: 960px) 45vw, (min-width: 640px) 45vw, 90vw",
+} as const;
+
+const stars = [0, 1, 2, 3, 4];
+---
+
+<section id="avis" class="on-night" aria-labelledby={reviewsSection.id}>
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 class="sec-title display" id={reviewsSection.id}>
+        {reviewsSection.title}
+      </h2>
+      <div class="av-source">
+        <p class="av-source__top">
+          <span class="k-stars" role="img" aria-label={reviewsSection.stars}>
+            {stars.map(() => (
+              <svg aria-hidden="true" focusable="false">
+                <use href="#i-star" />
+              </svg>
+            ))}
+          </span>
+          <span>{reviewsSection.source}</span>
+        </p>
+        <p class="av-source__note">{reviewsSection.sourceNote}</p>
+      </div>
+    </header>
+
+    <div class="av-wall">
+      {reviews.map((review) => (
+        <div
+          class={`av-cell av-cell--${review.cell}`}
+          data-reveal
+          style={review.delay ? `--d:${review.delay}` : undefined}
+        >
+          <div class={`av-card ${review.card}`}>
+            <div class="av-stage">
+              <div class={review.lightWindow ? "k-win k-win--light av-win" : "k-win av-win"}>
+                <div class="k-win__bar" aria-hidden="true">
+                  <span class="k-win__dots">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                  </span>
+                  <span class="k-win__url">{review.url}</span>
+                </div>
+                <Image
+                  src={review.site.image}
+                  width={1600}
+                  widths={[480, 800, 1200, 1600]}
+                  sizes={siteSizes[review.cell]}
+                  alt={review.site.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <figure class="av-body">
+              <div class="av-meta">
+                <div class="k-stars av-stars" role="img" aria-label={reviewsSection.stars}>
+                  {stars.map(() => (
+                    <svg aria-hidden="true" focusable="false">
+                      <use href="#i-star" />
+                    </svg>
+                  ))}
+                </div>
+                <a class="av-link" href={`https://${review.url}`} target="_blank" rel="noopener">
+                  {review.url}
+                  <svg class="ico" aria-hidden="true" focusable="false">
+                    <use href="#i-out" />
+                  </svg>
+                  <span class="sr-only">{reviewsSection.newTab}</span>
+                </a>
+              </div>
+              <blockquote class="av-quote">
+                <p>{review.quote}</p>
+              </blockquote>
+              <figcaption class="av-author">
+                <span class={`k-logo av-logo ${review.logo.className}`}>
+                  <Image
+                    src={review.logo.image}
+                    width={review.logo.width * 2}
+                    widths={[review.logo.width, review.logo.width * 2]}
+                    sizes={`${review.logo.width}px`}
+                    alt={review.logo.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                <span class="av-who">
+                  <strong>{review.name}</strong>
+                  <span>{review.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/reviews.ts";
+</script>

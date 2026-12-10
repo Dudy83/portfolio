@@ -1,5 +1,5 @@
 ---
-title: "Edge Computing : La Prochaine Grande Chose"
+title: "Edge Computing : La Prochaine Grande Chose"
 summary: "Explorer le potentiel de l'edge computing."
 cover: "../../assets/blog/edgecomputing.jpg"
 author: "Guillaume Zehren"
@@ -12,9 +12,9 @@ L'edge computing rapproche le traitement des données de la source, améliorant 
 
 ### Avantages de l'Edge Computing
 
-- **Réduction de la latence** : Traitement des données plus proche de leur origine.
-- **Optimisation des coûts** : Moins de dépendance aux centres de données centralisés.
-- **Applications variées** : Utilisation dans l'IoT, la 5G, et les véhicules autonomes.
+- **Réduction de la latence** : Traitement des données plus proche de leur origine.
+- **Optimisation des coûts** : Moins de dépendance aux centres de données centralisés.
+- **Applications variées** : Utilisation dans l'IoT, la 5G, et les véhicules autonomes.
 
 > "L'edge computing transforme la manière dont les données sont gérées et utilisées en temps réel."
 

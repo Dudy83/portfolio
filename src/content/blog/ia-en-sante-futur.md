@@ -1,5 +1,5 @@
 ---
-title: "L'IA en Santé : Le Futur est Maintenant"
+title: "L'IA en Santé : Le Futur est Maintenant"
 summary: "Explorer le rôle de l'IA dans la santé moderne."
 cover: "../../assets/blog/aimedic.jpg"
 author: "Guillaume Zehren"
@@ -12,8 +12,8 @@ L'intelligence artificielle fait des progrès significatifs dans la santé, de l
 
 ### Innovations Clés
 
-1. **Algorithmes d'apprentissage automatique** : Détection précoce des maladies.
-2. **Robots chirurgicaux assistés** : Précision accrue dans les opérations.
-3. **Systèmes de gestion des données de santé** : Amélioration de la coordination des soins.
+1. **Algorithmes d'apprentissage automatique** : Détection précoce des maladies.
+2. **Robots chirurgicaux assistés** : Précision accrue dans les opérations.
+3. **Systèmes de gestion des données de santé** : Amélioration de la coordination des soins.
 
 L'IA transforme les soins médicaux et pose des défis éthiques importants à surmonter.

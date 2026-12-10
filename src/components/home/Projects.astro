@@ -1,0 +1,235 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+import tenthStreetLogo from "@/assets/logos/10th-street.webp";
+import acArchitecteLogo from "@/assets/logos/ac-architecte.png";
+import arnaudElagageLogo from "@/assets/logos/arnaud-elagage.webp";
+import atelierCoproMarkLogo from "@/assets/logos/atelier-copro-mark.png";
+import atelierCoproLogo from "@/assets/logos/atelier-copro.webp";
+import awilixLogo from "@/assets/logos/awilix.png";
+import aywhoulaLogo from "@/assets/logos/aywhoula.svg";
+import couvrazurLogo from "@/assets/logos/couvrazur.png";
+import petraLogo from "@/assets/logos/petra.svg";
+import sbmLogo from "@/assets/logos/sbm.png";
+import awilixQuestionnairePhone from "@/assets/screens/awilix-questionnaire-tel.webp";
+import awilixSite from "@/assets/screens/awilix-site.webp";
+import aywhoulaMap from "@/assets/screens/aywhoula-carte.webp";
+import aywhoulaSpot from "@/assets/screens/aywhoula-spot.webp";
+import aywhoulaPhone from "@/assets/screens/aywhoula-tel.webp";
+import coproDashboard from "@/assets/screens/copro-dashboard.webp";
+import coproFile from "@/assets/screens/copro-dossier.webp";
+import petraAnswer from "@/assets/screens/petra-reponse.webp";
+import sbmBookingOne from "@/assets/screens/sbm-reservation-1.webp";
+import sbmBookingTwo from "@/assets/screens/sbm-reservation-2.webp";
+import sbmBookingThree from "@/assets/screens/sbm-reservation-3.webp";
+import sbmSite from "@/assets/screens/sbm-site.webp";
+import acArchitecteSite from "@/assets/screens/vitrine-ac-architecte.webp";
+import tenthStreetSite from "@/assets/sites/10th-street.webp";
+import arnaudElagageSite from "@/assets/sites/arnaud-elagage.webp";
+import atelierCoproSite from "@/assets/sites/atelier-copro.webp";
+import couvrazurSite from "@/assets/sites/couvrazur.webp";
+import ProjectsIsland, {
+  type ProjectImage,
+  type ProjectLogoImage,
+  type StageFrame,
+  type StageProject,
+  type StageScene,
+} from "@/components/home/ProjectsIsland";
+import {
+  projects,
+  projectsSection,
+  type ProjectFrame,
+  type ProjectLogo,
+  type ProjectLogoKey,
+  type ProjectScene,
+  type ProjectScreen,
+  type ProjectScreenKey,
+} from "@/data/projects";
+
+const logoFiles: Record<ProjectLogoKey, ImageMetadata> = {
+  aywhoula: aywhoulaLogo,
+  "atelier-copro-mark": atelierCoproMarkLogo,
+  "atelier-copro": atelierCoproLogo,
+  sbm: sbmLogo,
+  awilix: awilixLogo,
+  petra: petraLogo,
+  "arnaud-elagage": arnaudElagageLogo,
+  "10th-street": tenthStreetLogo,
+  "ac-architecte": acArchitecteLogo,
+  couvrazur: couvrazurLogo,
+};
+
+const screenFiles: Record<ProjectScreenKey, ImageMetadata> = {
+  "aywhoula-carte": aywhoulaMap,
+  "aywhoula-spot": aywhoulaSpot,
+  "aywhoula-tel": aywhoulaPhone,
+  "copro-dashboard": coproDashboard,
+  "copro-dossier": coproFile,
+  "sbm-site": sbmSite,
+  "sbm-reservation-1": sbmBookingOne,
+  "sbm-reservation-2": sbmBookingTwo,
+  "sbm-reservation-3": sbmBookingThree,
+  "awilix-site": awilixSite,
+  "awilix-questionnaire-tel": awilixQuestionnairePhone,
+  "petra-reponse": petraAnswer,
+  "site-arnaud-elagage": arnaudElagageSite,
+  "site-10th-street": tenthStreetSite,
+  "site-ac-architecte": acArchitecteSite,
+  "site-couvrazur": couvrazurSite,
+  "site-atelier-copro": atelierCoproSite,
+};
+
+// ---- Displayed sizes (projects.css) -------------------------------------------------------------------
+// Desktop (from 1024px): the stagings are drawn in units of 1 % of the media column. From 1440px the wrap
+// stops growing and a unit is 836 / 112 px wide; below, everything scales with the viewport.
+// Tablets and phones: a unit is 1 % of the media column, the stage (88.89vw) less its padding (48px, 44px
+// under 600px), and the stagings have their own widths.
+const DESKTOP_UNIT_PX = 836 / 112;
+const DESKTOP_VIEWPORT = 1440;
+
+/** Width of a framed screen, in units, on desktop and on the flat stagings of tablets and phones. */
+const stagingWidths: Record<string, { desktop: number; flat: number }> = {
+  "rz-aw-win": { desktop: 112, flat: 118 },
+  "rz-aw-tel": { desktop: 22, flat: 33 },
+  "rz-co-back": { desktop: 104, flat: 104 },
+  "rz-co-front": { desktop: 108, flat: 112 },
+  "rz-sb-win": { desktop: 102, flat: 122 },
+  "rz-sb-tel": { desktop: 24, flat: 35 },
+  "rz-sb-t1": { desktop: 23, flat: 30 },
+  "rz-sb-t2": { desktop: 28, flat: 34 },
+  "rz-sb-t3": { desktop: 23, flat: 30 },
+  "rz-ax-win": { desktop: 103, flat: 116 },
+  "rz-ax-tel": { desktop: 21, flat: 26 },
+  "rz-pe-screen": { desktop: 112, flat: 122 },
+};
+/** A phone screen fills 94 % of its frame (`.k-phone`). */
+const PHONE_SCREEN = 0.94;
+
+function sizesFor(desktopUnits: number, flatUnits: number, flatCap?: string): string {
+  const px = desktopUnits * DESKTOP_UNIT_PX;
+  const vw = ((px / DESKTOP_VIEWPORT) * 100).toFixed(1);
+  const share = (flatUnits / 100).toFixed(3);
+  return [
+    `(min-width: ${DESKTOP_VIEWPORT}px) ${Math.round(px)}px`,
+    `(min-width: 1024px) ${vw}vw`,
+    `(min-width: 600px) ${flatCap ?? `calc((88.89vw - 48px) * ${share})`}`,
+    `calc((88.89vw - 44px) * ${share})`,
+  ].join(", ");
+}
+
+const WINDOW_WIDTHS = [480, 640, 800, 1000, 1280, 1600, 2000];
+const PHONE_WIDTHS = [160, 240, 320, 400, 480];
+const SITE_WIDTHS = [240, 320, 400, 480, 640];
+
+async function screenImage(screen: ProjectScreen, widths: number[], sizes: string): Promise<ProjectImage> {
+  const source = screenFiles[screen.key];
+  const candidates = widths.filter((width) => width <= source.width);
+  const width = Math.max(...candidates);
+  const image = await getImage({ src: source, width, widths: candidates });
+  // `width` and `height` only give the browser the ratio of the screen: the styles size it.
+  return {
+    src: image.src,
+    srcSet: image.srcSet.attribute,
+    sizes,
+    width: source.width,
+    height: source.height,
+    alt: screen.alt,
+  };
+}
+
+// ---- Logos ----------------------------------------------------------------------------------------------
+/** Width of a logo tile in the tabs, next to a project's name and under a delivered site (`--k-logo`). */
+const LOGO_TILE = { tab: 40, id: 64, site: 30 } as const;
+/** A wide tile (`.rz-logo--wide`) is 1.9 times as wide as it is high. */
+const WIDE_TILE = 1.9;
+
+async function logoImage(
+  logo: Omit<ProjectLogo, "alt">,
+  where: keyof typeof LOGO_TILE,
+  alt = "",
+): Promise<ProjectLogoImage> {
+  const source = logoFiles[logo.key];
+  const className = [
+    "k-logo",
+    logo.look.includes("night") && "k-logo--night",
+    "rz-logo",
+    ...logo.look.filter((look) => look !== "night").map((look) => `rz-logo--${look}`),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const width = Math.round(LOGO_TILE[where] * (logo.look.includes("wide") ? WIDE_TILE : 1));
+  const height = Math.round((width * source.height) / source.width);
+  if (source.format === "svg") return { src: source.src, width, height, alt, className };
+  const image = await getImage({ src: source, width, densities: [1, 2] });
+  return { src: image.src, srcSet: image.srcSet.attribute, width, height, alt, className };
+}
+
+// ---- Stagings -------------------------------------------------------------------------------------------
+async function frameImages(frame: ProjectFrame): Promise<StageFrame> {
+  const units = stagingWidths[frame.stage];
+  if (!units) throw new Error(`Unknown staging ${frame.stage}`);
+  if (frame.frame === "window") {
+    const sizes = sizesFor(units.desktop, units.flat);
+    const screen = Array.isArray(frame.screen)
+      ? ((await Promise.all(frame.screen.map((item) => screenImage(item, WINDOW_WIDTHS, sizes)))) as [
+          ProjectImage,
+          ProjectImage,
+        ])
+      : await screenImage(frame.screen, WINDOW_WIDTHS, sizes);
+    return { ...frame, screen };
+  }
+  const isPhone = frame.frame === "phone";
+  const share = isPhone ? PHONE_SCREEN : 1;
+  const sizes = sizesFor(units.desktop * share, units.flat * share);
+  const screen = await screenImage(frame.screen, isPhone ? PHONE_WIDTHS : WINDOW_WIDTHS, sizes);
+  return { frame: frame.frame, stage: frame.stage, screen };
+}
+
+// The wall of delivered sites: two windows of 41 units, then three of 26.33 (one row of a scrolling strip,
+// at most 300px wide, on tablets and phones; 64 units on phones).
+async function sceneImages(scene: ProjectScene): Promise<StageScene> {
+  if (scene.kind === "frames") {
+    return { ...scene, frames: await Promise.all(scene.frames.map(frameImages)) };
+  }
+  const sites = await Promise.all(
+    scene.sites.map(async (site, index) => ({
+      ...site,
+      screen: await screenImage(site.screen, SITE_WIDTHS, sizesFor(index < 2 ? 41 : 26.33, 64, "300px")),
+      logo: await logoImage(site.logo, "site"),
+    })),
+  );
+  return { ...scene, sites };
+}
+
+const stageProjects: StageProject[] = await Promise.all(
+  projects.map(async (project) => ({
+    ...project,
+    tabLogo: await logoImage(project.tabLogo, "tab"),
+    logo: await logoImage(project.logo, "id", project.logo.alt),
+    scenes: await Promise.all(project.scenes.map(sceneImages)),
+  })),
+);
+
+const labels = {
+  tabs: projectsSection.tabsLabel,
+  stack: projectsSection.stackLabel,
+  kindSeparator: projectsSection.kindSeparator,
+};
+---
+
+<section class="on-night" id="realisations" aria-labelledby="rz-title">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 class="sec-title display" id="rz-title">
+        {projectsSection.title}
+        <span class="count" aria-hidden="true">
+          {projectsSection.count}
+        </span>
+      </h2>
+      <p class="sec-note">{projectsSection.note}</p>
+    </header>
+
+    <ProjectsIsland client:idle projects={stageProjects} labels={labels} />
+  </div>
+</section>

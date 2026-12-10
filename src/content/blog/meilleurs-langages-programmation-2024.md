@@ -12,11 +12,11 @@ Avec l'évolution de la technologie, rester à jour avec les derniers langages d
 
 ### Langages à Surveiller
 
-- **Python** : Toujours dominant pour le développement web et l'IA.
-- **JavaScript** : Indispensable pour le développement frontend et backend.
-- **Rust** : Connu pour sa sécurité et sa performance.
-- **Go** : Croissance rapide dans le développement de systèmes distribués.
-- **TypeScript** : Prisé pour sa robustesse dans les grandes applications web.
+- **Python** : Toujours dominant pour le développement web et l'IA.
+- **JavaScript** : Indispensable pour le développement frontend et backend.
+- **Rust** : Connu pour sa sécurité et sa performance.
+- **Go** : Croissance rapide dans le développement de systèmes distribués.
+- **TypeScript** : Prisé pour sa robustesse dans les grandes applications web.
 
 > "Maîtriser les bons langages en 2024 vous permettra de rester compétitif dans le marché du développement."
 

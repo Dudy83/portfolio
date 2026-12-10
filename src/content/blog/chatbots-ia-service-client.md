@@ -1,5 +1,5 @@
 ---
-title: "Chatbots IA : Révolutionner le Service Client"
+title: "Chatbots IA : Révolutionner le Service Client"
 summary: "La montée des chatbots IA dans le service client."
 cover: "../../assets/blog/chatbot.jpg"
 author: "Guillaume Zehren"
@@ -12,9 +12,9 @@ Les chatbots IA transforment la manière dont les entreprises interagissent avec
 
 ### Avantages des Chatbots IA
 
-- **Support continu** : Assistance disponible à tout moment sans interruption.
-- **Réduction des temps d'attente** : Réponses instantanées aux requêtes courantes.
-- **Amélioration de la satisfaction client** : Interaction fluide et personnalisée.
+- **Support continu** : Assistance disponible à tout moment sans interruption.
+- **Réduction des temps d'attente** : Réponses instantanées aux requêtes courantes.
+- **Amélioration de la satisfaction client** : Interaction fluide et personnalisée.
 
 > "Les chatbots IA redéfinissent l'expérience client en automatisant les interactions tout en préservant une touche humaine."
 

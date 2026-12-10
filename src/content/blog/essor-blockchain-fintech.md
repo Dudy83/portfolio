@@ -12,9 +12,9 @@ La technologie **blockchain** transforme la technologie financière en offrant d
 
 ### Applications de la Blockchain en FinTech
 
-- **Paiements transfrontaliers** : Accélération et réduction des coûts.
-- **Prêts sans intermédiaires** : Désintermédiation des services financiers.
-- **Contrats intelligents automatisés** : Exécution automatique des accords contractuels.
+- **Paiements transfrontaliers** : Accélération et réduction des coûts.
+- **Prêts sans intermédiaires** : Désintermédiation des services financiers.
+- **Contrats intelligents automatisés** : Exécution automatique des accords contractuels.
 
 > "La blockchain redéfinit la FinTech en offrant des solutions plus transparentes et sécurisées." 
 

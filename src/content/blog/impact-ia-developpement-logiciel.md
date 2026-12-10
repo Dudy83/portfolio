@@ -12,8 +12,8 @@ Les outils d'IA deviennent essentiels au développement logiciel, automatisant l
 
 ### Principaux Bénéfices
 
-1. **Détection des bugs** : Algorithmes qui identifient et corrigent les erreurs de code.
-2. **Optimisation du code** : Amélioration continue basée sur les données d'utilisation.
-3. **Prédiction des besoins futurs** : Anticipation des modifications et mises à jour.
+1. **Détection des bugs** : Algorithmes qui identifient et corrigent les erreurs de code.
+2. **Optimisation du code** : Amélioration continue basée sur les données d'utilisation.
+3. **Prédiction des besoins futurs** : Anticipation des modifications et mises à jour.
 
 Cet article examine comment l'IA influence chaque étape du cycle de développement logiciel et son impact futur.

@@ -1,0 +1,92 @@
+---
+// One article as a card. The title carries the only link, stretched over the whole card.
+import { Image } from "astro:assets";
+
+import ArrowDisc from "@/components/blog/ArrowDisc.astro";
+import PostMeta from "@/components/blog/PostMeta.astro";
+import { leadOf, postPath, type BlogPost, type WallShape, type WallTone } from "@/lib/blog";
+
+import "@/styles/sections/blog.css";
+
+interface Props {
+  post: BlogPost;
+  shape?: WallShape;
+  tone?: WallTone;
+  /** Level of the title: `h2` on the list page, `h3` under a section title. */
+  heading?: "h2" | "h3";
+}
+
+interface Media {
+  /** Crop of the cover (the candidates keep this ratio). */
+  width: number;
+  height: number;
+  widths: number[];
+  /** Width really displayed, per breakpoint of the wall. */
+  sizes: string;
+}
+
+const MEDIA: Record<WallShape, Media> = {
+  hero: {
+    width: 1280,
+    height: 720,
+    widths: [480, 720, 960, 1368],
+    sizes: "(min-width: 1440px) 720px, (min-width: 1024px) 50vw, 90vw",
+  },
+  half: {
+    width: 1280,
+    height: 720,
+    widths: [400, 640, 960, 1368],
+    sizes: "(min-width: 1440px) 612px, (min-width: 1024px) 43vw, (min-width: 640px) 44vw, 90vw",
+  },
+  wide: {
+    width: 1152,
+    height: 768,
+    widths: [480, 768, 1152],
+    sizes: "(min-width: 1440px) 730px, (min-width: 1024px) 51vw, 90vw",
+  },
+  small: {
+    width: 800,
+    height: 500,
+    widths: [320, 400, 640, 800],
+    sizes: "(min-width: 1440px) 400px, (min-width: 1024px) 28vw, (min-width: 640px) 44vw, 90vw",
+  },
+  band: {
+    width: 480,
+    height: 480,
+    widths: [160, 240, 320, 480, 640],
+    sizes: "(min-width: 1024px) 300px, 150px",
+  },
+};
+
+const { post, shape = "small", tone = "light", heading: Heading = "h2" } = Astro.props;
+const media = MEDIA[shape];
+const lead = leadOf(post);
+---
+
+<article class:list={["bl-card", `bl-card--${shape}`, `bl-card--${tone}`]}>
+  <div class="bl-card__media">
+    <Image
+      src={post.data.cover}
+      alt=""
+      width={media.width}
+      height={media.height}
+      fit="cover"
+      widths={media.widths}
+      sizes={media.sizes}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <div class="bl-card__body">
+    <Heading class="bl-card__title display">
+      <a class="bl-card__link" href={postPath(post)}>
+        {post.data.title}
+      </a>
+    </Heading>
+    {lead && <p class="bl-card__summary">{lead}</p>}
+    <div class="bl-card__foot">
+      <PostMeta post={post} />
+      <ArrowDisc />
+    </div>
+  </div>
+</article>

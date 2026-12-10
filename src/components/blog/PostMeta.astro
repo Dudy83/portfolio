@@ -1,0 +1,25 @@
+---
+// Date and reading time of an article, as pills. A default slot takes extra pills (`<li>`).
+import { blog } from "@/data/blog";
+import { formatDate, isoDate, readingMinutes, type BlogPost } from "@/lib/blog";
+
+interface Props {
+  post: BlogPost;
+  class?: string;
+}
+
+const { post, class: className } = Astro.props;
+const date = post.data.publishedAt;
+---
+
+<ul class:list={["bl-meta", className]}>
+  <li>
+    <time class="k-chip" datetime={isoDate(date)}>
+      {formatDate(date)}
+    </time>
+  </li>
+  <li class="k-chip">
+    {readingMinutes(post)} {blog.readingTime}
+  </li>
+  <slot />
+</ul>
