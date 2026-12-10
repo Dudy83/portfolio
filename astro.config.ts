@@ -14,6 +14,7 @@ export default defineConfig({
   adapter: node({ mode: 'middleware' }),
   integrations: [react(), sitemap({ filter: (page) => !page.includes('/dev/') })],
   server: { host: true, port: 4321 },
+  devToolbar: { enabled: false },
   vite: { plugins: [tailwindcss()] },
   env: {
     schema: {
