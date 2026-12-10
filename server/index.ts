@@ -82,7 +82,8 @@ app.use(
         frameAncestors: ["'none'"],
       },
     },
-    strictTransportSecurity: { maxAge: 31_536_000, includeSubDomains: true },
+    // Only this host: other hosts of the domain are not ours to commit to HTTPS.
+    strictTransportSecurity: { maxAge: 31_536_000, includeSubDomains: false },
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     xFrameOptions: { action: "deny" },
   }),
@@ -103,10 +104,27 @@ if (canonicalHost) {
   });
 }
 
-// Prerendered pages, without `.html` and without a trailing slash.
+function sendNotFound(res: Response): void {
+  res.status(404).setHeader("Cache-Control", CACHE.page);
+  if (notFoundPage) {
+    res.sendFile(notFoundPage);
+    return;
+  }
+  res.type("text/plain").send("Not found");
+}
+
+// Prerendered pages, without `.html` and without a trailing slash. The file names themselves
+// (`/blog.html`, `/index.html`) redirect to the public address, so each page has one address.
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     next();
+    return;
+  }
+  const query = req.originalUrl.slice(req.path.length);
+  if (req.path.endsWith(".html")) {
+    const route = req.path.replace(/\.html$/, "").replace(/\/index$/, "") || "/";
+    if (pages.has(route)) res.redirect(308, `${route}${query}`);
+    else sendNotFound(res);
     return;
   }
   const route = req.path.length > 1 ? req.path.replace(/\/+$/, "") : req.path;
@@ -116,7 +134,6 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return;
   }
   if (route !== req.path) {
-    const query = req.originalUrl.slice(req.path.length);
     res.redirect(308, `${route}${query}`);
     return;
   }
@@ -158,12 +175,7 @@ app.use(
 app.use(astroHandler);
 
 app.use((_req: Request, res: Response) => {
-  res.status(404).setHeader("Cache-Control", CACHE.page);
-  if (notFoundPage) {
-    res.sendFile(notFoundPage);
-    return;
-  }
-  res.type("text/plain").send("Not found");
+  sendNotFound(res);
 });
 
 app.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {

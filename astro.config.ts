@@ -4,7 +4,6 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-
 // Static pages (prerendered HTML, readable without JavaScript) plus on-demand actions
 // served by the Node adapter, mounted in the Express server of server/index.ts.
 export default defineConfig({

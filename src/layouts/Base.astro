@@ -25,7 +25,9 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = new URL(path, Astro.site).href;
+// Pages are built as files (`/blog.html`): the public address drops the file name and extension.
+const publicPath = path.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+const canonical = new URL(publicPath, Astro.site).href;
 const socialImage = new URL(image, Astro.site).href;
 const year = new Date().getFullYear();
 const { nav, footer } = site;

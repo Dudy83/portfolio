@@ -1,11 +1,17 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const SECTIONS = ["realisations", "services", "methode", "experience", "avis", "questions", "contact"];
 
-/** Scroll a section into view and wait until its island (if any) is hydrated. */
-async function ready(page: Page, selector: string): Promise<void> {
-  await page.locator(selector).scrollIntoViewIfNeeded();
-  await expect(page.locator(`${selector} astro-island[ssr]`)).toHaveCount(0);
+/**
+ * Bring a section's control into view and wait until the section's island is hydrated:
+ * islands hydrate when their content becomes visible, a click before that does nothing.
+ */
+async function ready(page: Page, section: string, target?: Locator): Promise<void> {
+  // An instant scroll: the page scrolls smoothly by default, and a running smooth scroll would win.
+  await (target ?? page.locator(section)).evaluate((node) =>
+    node.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await expect(page.locator(`${section} astro-island[ssr]`)).toHaveCount(0);
 }
 
 test.describe("home page", () => {
@@ -15,7 +21,7 @@ test.describe("home page", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("sur mesure");
     for (const id of SECTIONS) {
-      await ready(page, `#${id}`);
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     expect(errors).toEqual([]);
@@ -23,8 +29,8 @@ test.describe("home page", () => {
 
   test("shows a project from its tab", async ({ page }) => {
     await page.goto("/");
-    await ready(page, "#realisations");
     const tab = page.getByRole("tab", { name: /SBM Studios/ });
+    await ready(page, "#realisations", tab);
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("tabpanel", { name: /SBM Studios/ })).toBeVisible();
@@ -32,45 +38,58 @@ test.describe("home page", () => {
 
   test("opens a project from another section", async ({ page }) => {
     await page.goto("/");
-    await ready(page, "#realisations");
+    await ready(page, "#realisations", page.getByRole("tab", { name: /Petra/ }));
     const link = page.locator('#experience [data-rz-open="petra"]').first();
     await link.scrollIntoViewIfNeeded();
     await link.click();
     await expect(page.getByRole("tab", { name: /Petra/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("opens a service and a question", async ({ page }) => {
+  test("opens a service", async ({ page }) => {
     await page.goto("/");
-    await ready(page, "#services");
     const service = page.locator("#services").getByRole("button", { name: /Sites qui convertissent/ });
+    await ready(page, "#services", service);
     await service.click();
     await expect(service).toHaveAttribute("aria-expanded", "true");
+  });
 
-    await ready(page, "#questions");
+  test("answers a question", async ({ page }) => {
+    await page.goto("/");
     const question = page.locator("#questions").getByRole("button", { name: /À qui appartient le code/ });
+    await ready(page, "#questions", question);
     await question.click();
     await expect(question).toHaveAttribute("aria-expanded", "true");
   });
 
   test("refuses a step left empty", async ({ page }) => {
     await page.goto("/");
-    await ready(page, "#contact");
     const contact = page.locator("#contact");
-    await contact.getByRole("button", { name: "Continuer" }).click();
+    const next = contact.locator(".ct-step.is-current").getByRole("button", { name: "Continuer" });
+    await ready(page, "#contact", next);
+    await next.click();
     await expect(contact.getByText("Choisissez un type de projet.")).toBeVisible();
   });
 
   // The server under test runs with MAIL_MODE=dry-run: the request is recorded, no email leaves.
   test("sends a contact request through the three steps", async ({ page }) => {
     await page.goto("/");
-    await ready(page, "#contact");
     const contact = page.locator("#contact");
+    const current = contact.locator(".ct-step.is-current");
+    await ready(page, "#contact", current.getByRole("button", { name: "Continuer" }));
+
     await contact.getByRole("radio", { name: /Site qui convertit/ }).click();
-    await contact.getByRole("button", { name: "Continuer" }).click();
+    await current.getByRole("button", { name: "Continuer" }).click();
+    await expect(contact.locator('[data-ct-step="2"]')).toBeVisible();
+    // Two steps are on screen while one slides out: wait for the transition to end.
+    await expect(current).toHaveCount(1);
+
     await contact
       .getByLabel(/Votre projet en quelques lignes/)
       .fill("Test automatique du formulaire, merci de ne pas répondre.");
-    await contact.getByRole("button", { name: "Continuer" }).click();
+    await current.getByRole("button", { name: "Continuer" }).click();
+    await expect(contact.locator('[data-ct-step="3"]')).toBeVisible();
+    await expect(current).toHaveCount(1);
+
     await contact.getByLabel(/^Nom/).fill("Test Automatique");
     await contact.getByLabel(/^Email/).fill("test@example.com");
     await contact.getByRole("button", { name: "Envoyer ma demande" }).click();
@@ -108,12 +127,16 @@ test.describe("server", () => {
     expect(sitemap).not.toContain("/404");
   });
 
-  test("redirects a trailing slash and sets the security headers", async ({ request }) => {
+  test("keeps one address per page and sets the security headers", async ({ request }) => {
     const slash = await request.get("/blog/", { maxRedirects: 0 });
     expect(slash.status()).toBe(308);
     expect(slash.headers()["location"]).toBe("/blog");
+    const file = await request.get("/blog.html", { maxRedirects: 0 });
+    expect(file.status()).toBe(308);
+    expect(file.headers()["location"]).toBe("/blog");
     const home = await request.get("/");
     expect(home.headers()["content-security-policy"]).toContain("default-src 'self'");
     expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(await home.text()).toContain('<link rel="canonical" href="https://guillaume-zehren.com/"');
   });
 });

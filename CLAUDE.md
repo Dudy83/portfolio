@@ -29,7 +29,7 @@ The usual stack of Guillaume's applications (React + Vite, Express + tRPC, Prism
 ## Layout of the repository
 | Path | Content |
 |---|---|
-| `src/pages/` | `index.astro` (home), `blog.astro` and `blog/article/[slug].astro`, `404.astro`, `robots.txt.ts` |
+| `src/pages/` | `index.astro` (home), `blog/index.astro` and `blog/article/[slug].astro`, `404.astro`, `robots.txt.ts` |
 | `src/layouts/Base.astro` | document head (SEO, fonts), navigation, footer, icon sprite |
 | `src/components/home/`, `src/components/blog/` | sections (Astro) and their islands (React) |
 | `src/components/ui/` | shadcn/ui components, unstyled on purpose |
@@ -48,6 +48,6 @@ The usual stack of Guillaume's applications (React + Vite, Express + tRPC, Prism
 | `pnpm dev` | development server on http://localhost:4321 |
 | `pnpm check` | `astro check` (types of `.astro`, `.ts` and `.tsx` files) |
 | `pnpm format` | Prettier (double quotes, 110 columns, Astro plugin) |
-| `pnpm test` / `pnpm e2e` | Vitest / Playwright journeys against the production build |
+| `pnpm test` / `pnpm e2e` | Vitest / Playwright journeys against a running production server (`E2E_BASE_URL`, started with `MAIL_MODE=dry-run`) |
 | `pnpm build` | type check, then static pages in `dist/client` and the server entry in `dist/server` |
 | `pnpm start` | production server (`node server/index.ts`, reads `PORT`, `MAIL_MODE`, `DATA_DIR` and the Mailjet variables) |
