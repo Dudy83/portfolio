@@ -1,0 +1,28 @@
+---
+// A list of articles laid out as a wall of blocks (see `planWall`): trios, strips, pairs.
+import PostCard from "@/components/blog/PostCard.astro";
+import { planWall, type BlogPost } from "@/lib/blog";
+
+import "@/styles/sections/blog.css";
+
+interface Props {
+  posts: BlogPost[];
+  /** Level of the card titles. */
+  heading?: "h2" | "h3";
+}
+
+const { posts, heading = "h2" } = Astro.props;
+const blocks = planWall(posts);
+---
+
+<div class="bl-wall">
+  {blocks.map((block) => (
+    <div class:list={["bl-block", `bl-block--${block.kind}`, { "is-flip": block.flip }]}>
+      {block.cells.map((cell, index) => (
+        <div class:list={["bl-cell", `bl-cell--${cell.shape}`]} data-reveal style={`--d:${index * 0.08}s`}>
+          <PostCard post={cell.post} shape={cell.shape} tone={cell.tone} heading={heading} />
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

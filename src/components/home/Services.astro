@@ -1,0 +1,147 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+import arnaudElagageLogo from "@/assets/logos/arnaud-elagage.webp";
+import atelierCoproLogo from "@/assets/logos/atelier-copro-mark.png";
+import petraLogo from "@/assets/logos/petra.svg";
+import sbmLogo from "@/assets/logos/sbm.png";
+import coproFile from "@/assets/screens/copro-dossier.webp";
+import petraAnswer from "@/assets/screens/petra-reponse.webp";
+import sbmBookingOne from "@/assets/screens/sbm-reservation-1.webp";
+import sbmBookingTwo from "@/assets/screens/sbm-reservation-2.webp";
+import arnaudElagageSite from "@/assets/sites/arnaud-elagage.webp";
+import couvrazurSite from "@/assets/sites/couvrazur.webp";
+import ServicesIsland, { type ServiceImage, type ServicePanel } from "@/components/home/ServicesIsland";
+import { services, servicesSection, type ServiceLogo, type ServiceShotKey } from "@/data/services";
+import "@/styles/sections/services.css";
+
+// The example links scroll to the projects section, which opens the project named by `data-rz-open`.
+const PROJECTS_HREF = "#realisations";
+
+interface Screen {
+  source: ImageMetadata;
+  /** Candidates of the `srcset`, up to twice the widest display. */
+  widths: number[];
+  /** Width of the image on the page, per layout of the section. */
+  sizes: string;
+}
+
+// The staging is drawn in design pixels (`--su` in services.css): 1/1280 of the row in the wide layout
+// (from 1100px), 1/700 of it from 600px, 1/350 below. The row is 88.89vw wide up to 1440px, then 1280px.
+// `wide` and `stacked` are the width of the image, in design pixels, in the wide and in the stacked layout.
+const ROW_VW = 88.89;
+const vw = (designPixels: number, rowPixels: number): string =>
+  `${((designPixels / rowPixels) * ROW_VW).toFixed(1)}vw`;
+const sizesOf = (wide: number, stacked: number): string =>
+  [
+    `(min-width: 1440px) ${Math.round(wide)}px`,
+    `(min-width: 1100px) ${vw(wide, 1280)}`,
+    `(min-width: 600px) ${vw(stacked, 700)}`,
+    vw(stacked, 350),
+  ].join(", ");
+
+// A phone screen fills 94 % of its frame (`.k-phone`), which is 236 design pixels wide (150 when stacked).
+const phone = { widths: [180, 240, 320, 440, 600, 780], sizes: sizesOf(236 * 0.94, 150 * 0.94) };
+// A site window is 480 design pixels wide (330 when stacked).
+const site = { widths: [320, 480, 640, 800, 1000], sizes: sizesOf(480, 330) };
+
+const screens: Record<ServiceShotKey, Screen> = {
+  // Window of 800 design pixels (560 when stacked).
+  copro: { source: coproFile, widths: [480, 640, 800, 1000, 1200, 1600, 2000], sizes: sizesOf(800, 560) },
+  "sbm-a": { source: sbmBookingTwo, ...phone },
+  "sbm-b": { source: sbmBookingOne, ...phone },
+  couvr: { source: couvrazurSite, ...site },
+  arnaud: { source: arnaudElagageSite, ...site },
+  // Zoomed in its frame (`.sv-crop`): 153.53 % of a screen of 424 design pixels (292 when stacked)
+  // less its 12px of padding.
+  petra: {
+    source: petraAnswer,
+    widths: [480, 640, 800, 1000, 1280, 1600],
+    sizes: [
+      "(min-width: 1440px) 633px",
+      "(min-width: 1100px) calc(45.2vw - 18px)",
+      "(min-width: 600px) calc(56.9vw - 18px)",
+      "calc(113.9vw - 18px)",
+    ].join(", "),
+  },
+};
+
+// Logo tiles are 44px high (`.sv-ex-logo`): each file is generated once, at three times its displayed width.
+const logos: Record<ServiceLogo, { source: ImageMetadata; width: number; className: string }> = {
+  "atelier-copro": { source: atelierCoproLogo, width: 96, className: "k-logo k-logo--pad sv-ex-logo" },
+  sbm: { source: sbmLogo, width: 192, className: "k-logo sv-ex-logo sv-ex-logo--wide" },
+  "arnaud-elagage": { source: arnaudElagageLogo, width: 132, className: "k-logo sv-ex-logo" },
+  petra: { source: petraLogo, width: 48, className: "k-logo k-logo--night sv-ex-logo sv-ex-logo--orb" },
+};
+
+const heightAt = (source: ImageMetadata, width: number): number =>
+  Math.round((width * source.height) / source.width);
+
+async function screenImage(key: ServiceShotKey): Promise<ServiceImage> {
+  const { source, widths, sizes } = screens[key];
+  // The fallback `src` is the largest candidate (same width and height, so the same generated file).
+  const width = Math.max(...widths);
+  const image = await getImage({ src: source, width, height: heightAt(source, width), widths });
+  // `width` and `height` only give the browser the ratio of the screen: the styles size it.
+  return {
+    src: image.src,
+    srcSet: image.srcSet.attribute,
+    sizes,
+    width: source.width,
+    height: source.height,
+  };
+}
+
+async function logoImage(key: ServiceLogo): Promise<ServiceImage> {
+  const { source, width } = logos[key];
+  const height = heightAt(source, width);
+  if (source.format === "svg") return { src: source.src, width, height };
+  const image = await getImage({ src: source, width });
+  return { src: image.src, width, height };
+}
+
+const panels: ServicePanel[] = await Promise.all(
+  services.map(async (service) => ({
+    id: service.id,
+    number: service.number,
+    name: service.name,
+    text: service.text,
+    example: {
+      label: servicesSection.exampleLabel,
+      client: service.example.client,
+      ariaLabel: servicesSection.exampleAriaLabel(service.example.client),
+      href: PROJECTS_HREF,
+      project: service.example.project,
+      logo: { ...(await logoImage(service.example.logo)), className: logos[service.example.logo].className },
+    },
+    shots: await Promise.all(
+      service.shots.map(async (shot) => ({ ...shot, image: await screenImage(shot.key) })),
+    ),
+    note: service.note,
+  })),
+);
+---
+
+<section class="sv" id="services" aria-labelledby="sv-heading">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 class="sec-title display" id="sv-heading">
+        {servicesSection.title}
+      </h2>
+      <p class="sec-note sec-note--lines">
+        {servicesSection.notes.map((note, index) => (
+          <>
+            {index > 0 && " "}
+            <span>{note}</span>
+          </>
+        ))}
+      </p>
+    </header>
+
+    <div class="sv-row" data-reveal>
+      {/* Hydrated before it comes into view: the island then fetches the screens of the closed panels in time. */}
+      <ServicesIsland client:visible={{ rootMargin: "900px" }} services={panels} />
+    </div>
+  </div>
+</section>

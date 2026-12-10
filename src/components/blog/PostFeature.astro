@@ -1,0 +1,55 @@
+---
+// The most recent article, featured large at the top of the list page.
+import { Image } from "astro:assets";
+
+import PostMeta from "@/components/blog/PostMeta.astro";
+import { blog } from "@/data/blog";
+import { leadOf, postPath, type BlogPost } from "@/lib/blog";
+
+import "@/styles/sections/blog.css";
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const lead = leadOf(post);
+---
+
+<article class="bl-feature bl-rise" style="--d:.2s">
+  <div class="bl-feature__media">
+    <Image
+      src={post.data.cover}
+      alt=""
+      width={1152}
+      height={768}
+      fit="cover"
+      widths={[480, 768, 1152]}
+      sizes="(min-width: 1440px) 730px, (min-width: 960px) 51vw, 90vw"
+      priority
+    />
+  </div>
+  <div class="bl-feature__body">
+    <div class="bl-feature__top">
+      <p class="bl-feature__tag">{blog.list.latest}</p>
+      <PostMeta post={post} />
+    </div>
+    <h2 class="bl-feature__title display">
+      <a class="bl-feature__link" href={postPath(post)}>
+        {post.data.title}
+      </a>
+    </h2>
+    {lead && <p class="bl-feature__summary">{lead}</p>}
+    <span class="btn bl-feature__btn" aria-hidden="true">
+      <span>{blog.list.read}</span>
+      <span class="btn-disc">
+        <svg class="ico" focusable="false">
+          <use href="#i-arrow"></use>
+        </svg>
+        <svg class="ico" focusable="false">
+          <use href="#i-arrow"></use>
+        </svg>
+      </span>
+    </span>
+  </div>
+</article>

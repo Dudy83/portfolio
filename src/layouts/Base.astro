@@ -1,0 +1,192 @@
+---
+// Document shell of every page: head (SEO, fonts), icon sprite, navigation, footer, base script.
+import { site } from "@/data/site";
+
+import "@/styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of the page, used for the canonical link. Defaults to the current pathname. */
+  path?: string;
+  /** Root-relative URL of the social image (1200 x 630). */
+  image?: string;
+  /** Open Graph type of the page. */
+  type?: "website" | "article";
+  noindex?: boolean;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  path = Astro.url.pathname,
+  image = "/og.jpg",
+  type = "website",
+  noindex = false,
+} = Astro.props;
+
+// Pages are built as files (`/blog.html`): the public address drops the file name and extension.
+const publicPath = path.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+const canonical = new URL(publicPath, Astro.site).href;
+const socialImage = new URL(image, Astro.site).href;
+const year = new Date().getFullYear();
+const { nav, footer } = site;
+const external = (href: string) =>
+  href.startsWith("/#") || href === "/" ? {} : { target: "_blank", rel: "noopener" };
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/clash-display-200-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-100-900.woff2" as="font" type="font/woff2" crossorigin />
+    {!noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {site.skipLink}
+    </a>
+    <div id="top"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M9 7h8v8"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path>
+      </symbol>
+    </svg>
+
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="/" aria-label={site.brandLabel}>
+          <span class="brand-mark" aria-hidden="true">
+            GZ
+          </span>
+          <span>{site.name}</span>
+        </a>
+        <nav class="nav-links" aria-label={nav.label}>
+          {nav.links.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+        <a class="nav-cta" href={nav.cta.href}>
+          {nav.cta.label}
+        </a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu"
+          aria-label={nav.open}
+          data-label-open={nav.open}
+          data-label-close={nav.close}
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+      <nav class="menu" id="menu" aria-label={nav.menuLabel} hidden>
+        {[...nav.links, nav.contact].map((link) => (
+          <a class="menu-link" href={link.href}>
+            {link.label}{" "}
+            <svg class="ico" aria-hidden="true">
+              <use href="#i-arrow" />
+            </svg>
+          </a>
+        ))}
+        <a class="btn" href={nav.cta.href}>
+          <span>{nav.cta.label}</span>
+          <span class="btn-disc" aria-hidden="true">
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+          </span>
+        </a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="footer on-night">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="brand" href="/" aria-label={site.brandLabel}>
+              <span class="brand-mark" aria-hidden="true">
+                GZ
+              </span>
+              <span>{site.name}</span>
+            </a>
+            <p>{footer.tagline}</p>
+          </div>
+          <nav class="footer-nav" aria-label={footer.label}>
+            <ul>
+              {[...nav.links, nav.contact].map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+            <ul>
+              {footer.external.map((link) => (
+                <li>
+                  <a href={link.href} {...external(link.href)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            © {year} {footer.owner}
+          </p>
+          <p>{footer.note}</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import "@/scripts/base.ts";
+    </script>
+  </body>
+</html>

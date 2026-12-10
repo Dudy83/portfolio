@@ -1,0 +1,177 @@
+---
+// Blog, article page: header, cover, text beside the author card, then three other articles.
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { getImage, Image } from "astro:assets";
+import { render } from "astro:content";
+
+import portrait from "@/assets/guillaume.webp";
+import BlogCta from "@/components/blog/BlogCta.astro";
+import JsonLd from "@/components/JsonLd.astro";
+import PostMeta from "@/components/blog/PostMeta.astro";
+import PostWall from "@/components/blog/PostWall.astro";
+import { blog } from "@/data/blog";
+import Base from "@/layouts/Base.astro";
+import {
+  countWords,
+  getRelatedPosts,
+  getSortedPosts,
+  isoDate,
+  leadOf,
+  postPath,
+  readingMinutes,
+} from "@/lib/blog";
+
+import "@/styles/sections/blog.css";
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, related: getRelatedPosts(post, posts, 3) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post, related } = Astro.props;
+const { Content } = await render(post);
+
+const lead = leadOf(post);
+const published = isoDate(post.data.publishedAt);
+const isOwner = post.data.author === blog.author.name;
+const social = await getImage({
+  src: post.data.cover,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  format: "jpeg",
+});
+const absolute = (path: string): string => new URL(path, Astro.site).href;
+const url = absolute(postPath(post));
+
+const posting = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  url,
+  headline: post.data.title,
+  description: post.data.summary,
+  image: [absolute(social.src)],
+  datePublished: published,
+  inLanguage: "fr-FR",
+  wordCount: countWords(post.body ?? ""),
+  timeRequired: `PT${readingMinutes(post)}M`,
+  author: { "@type": "Person", name: post.data.author, ...(isOwner ? { url: absolute("/") } : {}) },
+  publisher: { "@type": "Person", name: blog.author.name, url: absolute("/") },
+  isPartOf: { "@type": "Blog", "@id": absolute("/blog") },
+};
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: blog.article.breadcrumb.home, item: absolute("/") },
+    { "@type": "ListItem", position: 2, name: blog.article.breadcrumb.blog, item: absolute("/blog") },
+    { "@type": "ListItem", position: 3, name: post.data.title, item: url },
+  ],
+};
+---
+
+<Base
+  title={`${post.data.title} · ${blog.article.metaSuffix}`}
+  description={post.data.summary}
+  image={social.src}
+  type="article"
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={published} />
+    <JsonLd data={posting} />
+    <JsonLd data={breadcrumb} />
+  </Fragment>
+
+  <article class="bl-article">
+    <div class="wrap">
+      <header class="bl-head">
+        <a class="bl-back bl-rise" href="/blog">
+          <svg class="ico" aria-hidden="true" focusable="false">
+            <use href="#i-arrow"></use>
+          </svg>
+          <span>{blog.article.back}</span>
+        </a>
+        <h1 class="bl-head__title display bl-rise" style="--d:.06s">
+          {post.data.title}
+        </h1>
+        {lead && (
+          <p class="bl-head__lead bl-rise" style="--d:.14s">
+            {lead}
+          </p>
+        )}
+        <div class="bl-head__meta bl-rise" style="--d:.2s">
+          <PostMeta post={post}>
+            <li class="k-chip bl-byline">
+              {isOwner && <Image src={portrait} alt="" width={22} height={22} densities={[1, 2, 3]} />}
+              <span>{post.data.author}</span>
+            </li>
+          </PostMeta>
+        </div>
+      </header>
+
+      <div class="bl-cover bl-rise" style="--d:.28s">
+        <Image
+          src={post.data.cover}
+          alt=""
+          widths={[480, 768, 1024, 1368]}
+          sizes="(min-width: 1440px) 1280px, 90vw"
+          priority
+        />
+      </div>
+
+      <div class="bl-layout">
+        <div class="bl-prose">
+          <Content />
+        </div>
+        {isOwner && (
+          <aside class="bl-aside">
+            <div class="bl-author">
+              <div class="bl-author__photo">
+                <Image
+                  src={portrait}
+                  alt=""
+                  width={96}
+                  height={96}
+                  densities={[1, 2, 3]}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <p class="bl-author__name display">{blog.author.name}</p>
+              <p class="bl-author__role">{blog.author.role}</p>
+              <a class="link" href={blog.author.link.href}>
+                {blog.author.link.label}
+              </a>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <section class="bl-more on-night" aria-labelledby="bl-more-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <h2 class="sec-title display" id="bl-more-title">
+          {blog.article.relatedTitle}
+        </h2>
+        <a class="pill-link" href="/blog">
+          {blog.article.all}
+          <svg class="ico" aria-hidden="true" focusable="false">
+            <use href="#i-arrow"></use>
+          </svg>
+        </a>
+      </header>
+      <PostWall posts={related} heading="h3" />
+    </div>
+  </section>
+
+  <BlogCta />
+</Base>

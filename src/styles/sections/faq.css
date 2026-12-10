@@ -1,0 +1,220 @@
+@layer theme, base, components, site, sections, utilities;
+
+@layer sections {
+  /* ---------- Questions: a sticky title on the left, an accordion on the right ----------
+   The open or closed state is the `data-state` attribute Radix sets on each question (accordion item). */
+  #questions {
+    padding-block: clamp(88px, 10vw, 144px);
+    background: var(--page);
+  }
+  .fq-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+  .fq-head {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: calc(var(--nav-h) + 40px);
+  }
+  .fq-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .fq-more .link {
+    color: var(--ink);
+    font-size: 18px;
+  }
+  .fq-list {
+    grid-column: 6 / span 7;
+    margin-top: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* One question */
+  .fq-item {
+    position: relative;
+    border-top: 1px solid var(--line);
+  }
+  .fq-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 26px;
+    bottom: 28px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--lime);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.45s var(--ease);
+  }
+  .fq-q {
+    margin: 0;
+    font: inherit;
+  }
+  .fq-btn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    column-gap: 24px;
+    width: 100%;
+    min-height: 96px;
+    padding: 20px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: clamp(21px, 1.85vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fq-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+    border-radius: 12px;
+  }
+  .fq-btn__text {
+    display: block;
+    text-wrap: balance;
+    transition: transform 0.5s var(--ease);
+  }
+  .fq-disc {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+    transition:
+      transform 0.5s var(--ease),
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .fq-disc .ico {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.25;
+    transition: transform 0.5s var(--ease);
+  }
+  .fq-btn:active .fq-disc {
+    transform: scale(0.92);
+  }
+
+  /* Answer: the row of a one-row grid goes from 0fr to 1fr */
+  .fq-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .fq-panel__in {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fq-panel p {
+    max-width: 29em;
+    padding-bottom: 30px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* With JavaScript: closed by default, an open item carries a lime bar and shifts to the right */
+  .fq-panel:is(.js *) {
+    transition: grid-template-rows 0.45s var(--ease);
+  }
+  .fq-panel:is(.js *) p {
+    padding-left: 14px;
+  }
+  .fq-item:is(.js *)[data-state="closed"] .fq-panel {
+    grid-template-rows: 0fr;
+  }
+  .fq-item:is(.js *)[data-state="closed"] .fq-panel__in {
+    visibility: hidden;
+    transition: visibility 0s linear 0.45s;
+  }
+  .fq-item[data-state="open"]:is(.js *)::before {
+    transform: none;
+  }
+  .fq-item[data-state="open"]:is(.js *) .fq-btn__text {
+    transform: translate3d(14px, 0, 0);
+  }
+  .fq-item[data-state="open"]:is(.js *) .fq-disc .ico {
+    transform: rotate(45deg);
+  }
+  @media (hover: hover) {
+    .fq-item:is(.js *)[data-state="closed"] .fq-btn:hover .fq-btn__text {
+      transform: translate3d(6px, 0, 0);
+    }
+    .fq-btn:is(.js *):hover .fq-disc {
+      background: var(--lime);
+      color: var(--ink);
+      transform: scale(1.08);
+    }
+    .fq-btn:is(.js *):hover:active .fq-disc {
+      transform: scale(0.92);
+    }
+  }
+
+  /* Without JavaScript: every answer is visible, the rows are not buttons */
+  .fq-btn:not(.js *) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 28px 0 12px;
+    cursor: default;
+  }
+  .fq-disc:not(.js *) {
+    display: none;
+  }
+
+  @media (max-width: 959px) {
+    .fq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fq-head {
+      grid-column: 1;
+      position: static;
+      margin-bottom: 36px;
+    }
+    .fq-more {
+      margin-top: 16px;
+    }
+    .fq-list {
+      grid-column: 1;
+      margin-top: 0;
+    }
+    .fq-btn {
+      font-size: clamp(20px, 3.4vw, 26px);
+    }
+  }
+  @media (max-width: 599px) {
+    .fq-more,
+    .fq-more .link {
+      font-size: 17px;
+    }
+    .fq-item::before {
+      top: 22px;
+      bottom: 24px;
+    }
+    .fq-btn {
+      column-gap: 16px;
+      min-height: 84px;
+    }
+    .fq-panel p {
+      padding-bottom: 26px;
+      font-size: 16.5px;
+    }
+  }
+}

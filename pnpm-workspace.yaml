@@ -1,0 +1,6 @@
+# Single-package repository. Same supply-chain settings as the other applications.
+minimumReleaseAge: 1440
+
+allowBuilds:
+  esbuild: true
+  sharp: true

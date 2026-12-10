@@ -1,0 +1,53 @@
+---
+// Home page: the sections in the order of the validated design.
+import JsonLd from "@/components/JsonLd.astro";
+import Contact from "@/components/home/Contact.astro";
+import Experience from "@/components/home/Experience.astro";
+import Faq from "@/components/home/Faq.astro";
+import Hero from "@/components/home/Hero.astro";
+import Method from "@/components/home/Method.astro";
+import Projects from "@/components/home/Projects.astro";
+import Reviews from "@/components/home/Reviews.astro";
+import Services from "@/components/home/Services.astro";
+import { site } from "@/data/site";
+import Base from "@/layouts/Base.astro";
+
+const url = new URL("/", Astro.site).href;
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${url}#person`,
+  name: site.name,
+  jobTitle: site.jobTitle,
+  url,
+  sameAs: [site.github],
+};
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${url}#website`,
+  url,
+  name: site.name,
+  description: site.description,
+  inLanguage: "fr-FR",
+  publisher: { "@id": `${url}#person` },
+};
+---
+
+<Base>
+  <Fragment slot="head">
+    <JsonLd data={person} />
+    <JsonLd data={website} />
+  </Fragment>
+
+  <Hero />
+  <Projects />
+  <Services />
+  <Method />
+  <Experience />
+  <Reviews />
+  <Faq />
+  <Contact />
+</Base>

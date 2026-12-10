@@ -1,0 +1,35 @@
+---
+import FaqIsland from "@/components/home/FaqIsland";
+import { faqItems, faqSection } from "@/data/faq";
+import "@/styles/sections/faq.css";
+
+// FAQPage structured data: the questions and answers of the page, as plain text.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+---
+
+<section id="questions" aria-labelledby="fq-title">
+  <div class="wrap fq-grid">
+    <header class="fq-head" data-reveal>
+      <h2 class="sec-title display" id="fq-title">
+        {faqSection.title}
+      </h2>
+      <p class="fq-more">
+        <span>{faqSection.more.text}</span>{" "}
+        <a class="link" href={faqSection.more.href}>
+          {faqSection.more.link}
+        </a>
+      </p>
+    </header>
+
+    <FaqIsland client:visible items={faqItems} />
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+</section>

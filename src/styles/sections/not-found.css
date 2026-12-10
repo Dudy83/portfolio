@@ -1,0 +1,79 @@
+@layer theme, base, components, site, sections, utilities;
+
+/* 404 page: the message on the left, the code on a tilted lime tile on the right. */
+@layer sections {
+  .nf {
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--nav-h));
+    overflow: clip;
+  }
+  .nf-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    padding-block: clamp(48px, 9vh, 112px);
+  }
+  .nf-title {
+    font-size: clamp(40px, 5.4vw, 80px);
+    line-height: 1.02;
+  }
+  .nf-text {
+    max-width: 26em;
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: clamp(17px, 1.32vw, 19px);
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    margin-top: 36px;
+  }
+  .nf-code {
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: min(100%, 520px);
+    aspect-ratio: 1 / 0.82;
+    border-radius: 32px;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: clamp(96px, 15vw, 224px);
+    letter-spacing: -0.04em;
+    transform: rotate(-5deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js .nf-title,
+    .js .nf-text,
+    .js .nf-actions {
+      animation: rise 0.9s var(--ease) both;
+    }
+    .js .nf-text {
+      animation-delay: 0.12s;
+    }
+    .js .nf-actions {
+      animation-delay: 0.2s;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .nf-in {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 40px 64px;
+    }
+    .nf-code {
+      grid-row: 1;
+      justify-self: start;
+      width: min(72%, 320px);
+      border-radius: 24px;
+      font-size: clamp(72px, 22vw, 128px);
+    }
+    .nf-title {
+      font-size: clamp(34px, 9.4vw, 64px);
+    }
+  }
+}

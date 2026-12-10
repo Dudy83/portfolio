@@ -1,0 +1,17 @@
+---
+// Decorative disc with the sliding arrow (the card around it carries the link).
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={["bl-disc", className]} aria-hidden="true">
+  <svg class="ico" focusable="false">
+    <use href="#i-arrow"></use>
+  </svg>
+  <svg class="ico" focusable="false">
+    <use href="#i-arrow"></use>
+  </svg>
+</span>

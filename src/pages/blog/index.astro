@@ -1,0 +1,68 @@
+---
+// Blog, list page: header, the most recent article featured, then the wall of the other articles.
+import { getImage } from "astro:assets";
+
+import BlogCta from "@/components/blog/BlogCta.astro";
+import JsonLd from "@/components/JsonLd.astro";
+import PostFeature from "@/components/blog/PostFeature.astro";
+import PostWall from "@/components/blog/PostWall.astro";
+import { blog } from "@/data/blog";
+import Base from "@/layouts/Base.astro";
+import { getSortedPosts, isoDate, postPath } from "@/lib/blog";
+
+import "@/styles/sections/blog.css";
+
+const posts = await getSortedPosts();
+const [latest, ...others] = posts;
+const social = latest
+  ? await getImage({ src: latest.data.cover, width: 1200, height: 630, fit: "cover", format: "jpeg" })
+  : undefined;
+const absolute = (path: string): string => new URL(path, Astro.site).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "@id": absolute("/blog"),
+  url: absolute("/blog"),
+  name: blog.list.metaTitle,
+  description: blog.list.metaDescription,
+  inLanguage: "fr-FR",
+  author: { "@type": "Person", name: blog.author.name, url: absolute("/") },
+  blogPost: posts.map((post) => ({
+    "@type": "BlogPosting",
+    headline: post.data.title,
+    description: post.data.summary,
+    url: absolute(postPath(post)),
+    datePublished: isoDate(post.data.publishedAt),
+    author: { "@type": "Person", name: post.data.author },
+  })),
+};
+---
+
+<Base title={blog.list.metaTitle} description={blog.list.metaDescription} image={social?.src}>
+  <JsonLd slot="head" data={structuredData} />
+
+  <section class="bl-list" aria-labelledby="bl-title">
+    <div class="wrap">
+      <header class="bl-hero">
+        <div class="bl-hero__head bl-rise">
+          <h1 class="bl-hero__title display" id="bl-title">
+            {blog.list.title}
+          </h1>
+          <p class="bl-hero__count display">
+            {posts.length}
+            <span class="sr-only"> {posts.length === 1 ? blog.count.one : blog.count.other}</span>
+          </p>
+        </div>
+        <p class="bl-hero__note bl-rise" style="--d:.1s">
+          {blog.list.intro}
+        </p>
+      </header>
+
+      {latest && <PostFeature post={latest} />}
+      <PostWall posts={others} />
+    </div>
+  </section>
+
+  <BlogCta />
+</Base>

@@ -1,0 +1,201 @@
+---
+import { Image } from "astro:assets";
+
+import {
+  experienceSection,
+  freelance,
+  identity,
+  jobs,
+  timelineTitle,
+  tools,
+  toolsTitle,
+} from "@/data/experience";
+import "@/styles/sections/experience.css";
+
+const lazy = { loading: "lazy", decoding: "async" } as const;
+---
+
+<section id="experience" aria-labelledby={experienceSection.id}>
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 class="sec-title display" id={experienceSection.id}>
+        {experienceSection.title}
+      </h2>
+      <p class="sec-note">{experienceSection.note}</p>
+    </header>
+
+    <div class="xp-grid">
+      <div class="xp-id" data-reveal>
+        <div class="xp-portrait">
+          <Image
+            src={identity.portrait.image}
+            width={400}
+            widths={[256, 400]}
+            sizes="(max-width: 599px) 128px, (max-width: 959px) 200px, 240px"
+            alt={identity.portrait.alt}
+            {...lazy}
+          />
+        </div>
+        <p class="xp-name display">{identity.name}</p>
+        <p class="xp-job">{identity.job}</p>
+        <p class="xp-bio">{identity.bio}</p>
+        <ul class="xp-links">
+          {identity.links.map((link) => (
+            <li>
+              {link.kind === "download" ? (
+                <a class="xp-pill xp-pill--down" href={link.href} target="_blank" rel="noopener">
+                  {link.label}{" "}
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4v12M6.5 10.5 12 16l5.5-5.5M5 20h14" />
+                  </svg>
+                </a>
+              ) : (
+                <a class="xp-pill" href={link.href} target="_blank" rel="noopener">
+                  {link.label}{" "}
+                  <svg class="ico" aria-hidden="true">
+                    <use href="#i-out" />
+                  </svg>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="xp-timeline">
+        <h3 class="sr-only">{timelineTitle}</h3>
+        <ol class="xp-list">
+          <li class="xp-item">
+            <div class="xp-year" data-reveal aria-hidden="true">
+              <span class="xp-year__n display">{freelance.year}</span>
+              <span class="xp-year__now">{freelance.yearNow}</span>
+            </div>
+            <span class="xp-node" aria-hidden="true"></span>
+            <div class="xp-slot" data-reveal style="--d:.08s">
+              <article class="xp-card xp-card--now">
+                <div class="xp-card__top">
+                  <span class="xp-mark" aria-hidden="true">
+                    {freelance.mark}
+                  </span>
+                  <p class="xp-when">{freelance.when}</p>
+                </div>
+                <h4 class="xp-role display">{freelance.role}</h4>
+                <p class="xp-what">{freelance.what}</p>
+                <div class="xp-projects">
+                  <p class="xp-projects__label" id="xp-projects-label">
+                    {freelance.projectsLabel}
+                  </p>
+                  <ul class="xp-projects__list" aria-labelledby="xp-projects-label">
+                    {freelance.projects.map((project) => (
+                      <li>
+                        <a
+                          class={`xp-proj ${project.variant}`}
+                          href="#realisations"
+                          data-rz-open={project.slug}
+                          data-name={project.name}
+                          aria-label={project.ariaLabel}
+                        >
+                          {project.image.format === "svg" ? (
+                            <img src={project.image.src} width="32" height="32" loading="lazy" alt="" />
+                          ) : (
+                            <Image
+                              src={project.image}
+                              width={40}
+                              widths={[40, 80]}
+                              sizes="40px"
+                              alt=""
+                              {...lazy}
+                            />
+                          )}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a class="xp-more" href="#realisations" aria-label={freelance.moreLabel}>
+                    <svg class="ico" aria-hidden="true">
+                      <use href="#i-arrow" />
+                    </svg>
+                    <svg class="ico" aria-hidden="true">
+                      <use href="#i-arrow" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </li>
+
+          {jobs.map((job) => (
+            <li class="xp-item">
+              <div class="xp-year" data-reveal style={`--d:${job.delay.year}`} aria-hidden="true">
+                <span class="xp-year__n display">{job.year}</span>
+              </div>
+              <span class="xp-node" aria-hidden="true"></span>
+              <div class="xp-slot" data-reveal style={`--d:${job.delay.card}`}>
+                <article class="xp-card">
+                  <div class="xp-card__top">
+                    {job.logo.image.format === "svg" ? (
+                      <img
+                        class="xp-logo"
+                        style={job.logo.height ? `--xp-lh:${job.logo.height}` : undefined}
+                        src={job.logo.image.src}
+                        width={job.logo.image.width}
+                        height={job.logo.image.height}
+                        loading="lazy"
+                        decoding="async"
+                        alt={job.logo.alt}
+                      />
+                    ) : (
+                      <Image
+                        class="xp-logo"
+                        style={job.logo.height ? `--xp-lh:${job.logo.height}` : undefined}
+                        src={job.logo.image}
+                        width={job.logo.width * 2}
+                        widths={[job.logo.width, job.logo.width * 2]}
+                        sizes={`${job.logo.width}px`}
+                        alt={job.logo.alt}
+                        {...lazy}
+                      />
+                    )}
+                    <p class="xp-when">{job.when}</p>
+                  </div>
+                  <h4 class="xp-role display">{job.role}</h4>
+                  <p class="xp-org">
+                    {job.org} <span>· {job.place}</span>
+                  </p>
+                  <p class="xp-what">{job.what}</p>
+                </article>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <span class="xp-fill" aria-hidden="true"></span>
+        <span class="xp-head" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="xp-tools">
+      <h3 class="xp-tools__title display" id={toolsTitle.id} data-reveal>
+        {toolsTitle.text}
+      </h3>
+      <ul class="xp-tools__list" role="list" aria-labelledby={toolsTitle.id}>
+        {tools.map((tool, index) => (
+          <li class="xp-tool" style={`--i:${index}`}>
+            <img
+              class={tool.wide ? "xp-tool__wide" : undefined}
+              src={tool.image.src}
+              width={tool.wide ? 46 : 28}
+              height={tool.wide ? 46 : 28}
+              loading="lazy"
+              alt=""
+            />
+            <span>{tool.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/experience.ts";
+</script>

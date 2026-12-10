@@ -1,0 +1,54 @@
+---
+import { Image } from "astro:assets";
+
+import portrait from "@/assets/guillaume.webp";
+import ContactWizard from "@/components/home/ContactWizard";
+import { contactSection } from "@/data/contact";
+import "@/styles/sections/contact.css";
+---
+
+<section class="ct" id="contact" aria-labelledby="ct-title">
+  <div class="wrap ct-grid">
+    <div class="ct-copy" data-reveal>
+      <h2 class="ct-title display" id="ct-title">
+        {contactSection.title}
+      </h2>
+      <p class="ct-lead">{contactSection.lead}</p>
+      <ul class="ct-proofs">
+        {contactSection.proofs.map((proof) => (
+          <li>
+            <span class="ct-tick" aria-hidden="true">
+              <svg class="ico">
+                <use href="#i-check" />
+              </svg>
+            </span>
+            <span>{proof}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="ct-me">
+        <Image
+          class="ct-me__photo"
+          src={portrait}
+          widths={[48, 96]}
+          sizes="48px"
+          width={48}
+          height={48}
+          loading="lazy"
+          decoding="async"
+          alt={contactSection.me.photoAlt}
+        />
+        <p class="ct-me__text">
+          <span class="ct-me__name">{contactSection.me.name}</span>
+          <span class="ct-me__role">{contactSection.me.role}</span>
+        </p>
+      </div>
+    </div>
+
+    <ContactWizard client:visible />
+  </div>
+</section>
+
+<script>
+  import "@/components/home/contact/topic-bridge.ts";
+</script>

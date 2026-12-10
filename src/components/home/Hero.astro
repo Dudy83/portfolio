@@ -1,0 +1,123 @@
+---
+import { Image } from "astro:assets";
+
+import { hero, wall } from "@/data/hero";
+
+// Width of a wall image in em of the wall. The wall's font size follows the viewport
+// (`.wall` in site.css): clamp(9px, 1.111vw, 21px) from 960px, clamp(7.6px, 1.9vw, 16px) below.
+const EM = { screen: 21, duo: 9.875, trio: 6.4 } as const;
+
+type Slot = keyof typeof EM;
+
+function sizes(slot: Slot): string {
+  const em = EM[slot];
+  const px = (value: number) => `${Math.round(value)}px`;
+  const vw = (value: number) => `${Number(value.toFixed(2))}vw`;
+  return [
+    `(min-width: 1890px) ${px(em * 21)}`,
+    `(min-width: 960px) ${vw(em * 1.111)}`,
+    `(min-width: 842px) ${px(em * 16)}`,
+    `(min-width: 400px) ${vw(em * 1.9)}`,
+    px(em * 7.6),
+  ].join(", ");
+}
+
+// Candidates: the image at a 16px wall (most laptops) and at the 21px maximum, each at 1x and 2x.
+function widths(slot: Slot): number[] {
+  return [16, 21.333, 32, 42.667].map((scale) => Math.round(EM[slot] * scale));
+}
+
+// The wall sits in the first screen: its images load with the page, like the rest of the hero.
+function shot(slot: Slot) {
+  return {
+    alt: "",
+    width: Math.round(EM[slot] * 32),
+    widths: widths(slot),
+    sizes: sizes(slot),
+    loading: "eager",
+    decoding: "async",
+  } as const;
+}
+---
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-main">
+      <p class="hero-kicker">{hero.kicker}</p>
+      <h1 class="hero-title display">
+        {hero.title.map((line) => (
+          <span class="line">
+            <span>
+              {line.map((part) =>
+                typeof part === "string" ? part : <mark class="hl">{part.highlight}</mark>,
+              )}
+            </span>
+          </span>
+        ))}
+      </h1>
+      <p class="hero-lead">
+        <span>{hero.lead[0]}</span> <span>{hero.lead[1]}</span>
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href={hero.primary.href}>
+          <span>{hero.primary.label}</span>
+          <span class="btn-disc" aria-hidden="true">
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+            <svg class="ico">
+              <use href="#i-arrow"></use>
+            </svg>
+          </span>
+        </a>
+        <a class="link" href={hero.secondary.href}>
+          {hero.secondary.label}
+        </a>
+      </div>
+    </div>
+
+    <div class="wall" aria-hidden="true">
+      <div class="wall-plane">
+        {wall.map((column) => (
+          <div
+            class="wall-col"
+            data-copies={column.copies}
+            style={`--dur:${column.duration}s;--phase:${column.phase}`}
+          >
+            <div class="wall-track">
+              <div class="wall-set">
+                {column.items.map((item) => {
+                  if (item.kind === "screen") {
+                    const name = item.wide ? "wall-shot wall-shot--wide" : "wall-shot";
+                    return <Image class={name} src={item.image} {...shot("screen")} />;
+                  }
+                  const slot = item.images.length === 3 ? "trio" : "duo";
+                  return (
+                    <div class={`wall-group wall-group--${slot}`}>
+                      {item.images.map((image) => (
+                        <Image class="wall-shot wall-shot--tel" src={image} {...shot(slot)} />
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="hero-proof">
+      <p>{hero.proof.label}</p>
+      <ul>
+        {hero.proof.clients.map((client) => (
+          <li>{client}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/wall.ts";
+</script>
