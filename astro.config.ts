@@ -19,8 +19,7 @@ export default defineConfig({
   // Every variable is a server secret: read from the environment when the server runs, never inlined at build time.
   env: {
     schema: {
-      MAILJET_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
-      MAILJET_API_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
+      RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: "server", access: "secret", optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: "server", access: "secret", optional: true }),
       MAIL_MODE: envField.enum({

@@ -29,9 +29,9 @@ Every variable is documented in [`.env.example`](.env.example).
 
 | Variable | Purpose |
 |---|---|
-| `MAIL_MODE` | `live` sends the contact requests through Mailjet, `dry-run` only records them |
-| `MAILJET_API_KEY`, `MAILJET_API_SECRET` | Mailjet credentials (server only) |
-| `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` | verified sender and receiving mailbox |
+| `MAIL_MODE` | `live` sends the contact requests through Resend, `dry-run` only records them |
+| `RESEND_API_KEY` | Resend API key, limited to sending (server only) |
+| `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` | sender on a domain verified at Resend, and receiving mailbox |
 | `DATA_DIR` | folder of the safety copy of the requests (`contact-requests.jsonl`) |
 | `CANONICAL_HOST` | bare host of the site; `www.` is redirected to it |
 | `PORT`, `LOG_LEVEL` | listening port and pino level |
@@ -41,7 +41,7 @@ The site runs as one container behind the host's nginx (`docker-compose.prod.yml
 
 ```bash
 docker build -t portfolio:2.0.0 .
-# on the server, in the stack's folder, with .env filled in (PORTFOLIO_VERSION=2.0.0, Mailjet variables):
+# on the server, in the stack's folder, with .env filled in (PORTFOLIO_VERSION, Resend key, sender and recipient):
 mkdir -p data && chown 1000:1000 data
 docker compose -f docker-compose.prod.yml up -d
 curl -fsS http://127.0.0.1:3010/healthz

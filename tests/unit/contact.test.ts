@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { validationMessages } from "@/data/contact";
 import { handleContact, type ContactConfig } from "@/lib/contact/handle";
-import { buildContactMessage, escapeHtml, MAILJET_SEND_URL } from "@/lib/contact/mail";
+import { buildContactMessage, escapeHtml, RESEND_SEND_URL } from "@/lib/contact/mail";
 import { CONTACT_LIMITS, contactSchema, type ContactRequest } from "@/lib/contact/schema";
 import { appendContactEvent, CONTACT_FILE, type ContactEvent } from "@/lib/contact/store";
 
@@ -158,7 +158,7 @@ describe("contact store and handler", () => {
   const liveConfig = (fetchImpl: typeof fetch, extra: Partial<ContactConfig> = {}): ContactConfig => ({
     mode: "live",
     dataDir: path.join(dir, "nested", "data"),
-    mailjet: { apiKey: "key", apiSecret: "secret", from: "from@example.com", to: "to@example.com" },
+    resend: { apiKey: "key", from: "Portfolio <from@example.com>", to: "to@example.com" },
     fetchImpl,
     newId: () => "req-1",
     now: () => new Date("2026-12-10T12:00:00Z"),
@@ -201,32 +201,31 @@ describe("contact store and handler", () => {
     expect(JSON.stringify(logs)).not.toContain("test@example.com");
   });
 
-  it("live: sends through Mailjet and records the delivery", async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async () =>
-      Response.json({ Messages: [{ Status: "success" }] }, { status: 200 }),
-    );
+  it("live: sends through Resend and records the delivery", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ id: "email-1" }, { status: 200 }));
     const result = await handleContact(parse(valid), liveConfig(fetchImpl));
     expect(result).toEqual({ ok: true, id: "req-1" });
 
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
-    expect(url).toBe(MAILJET_SEND_URL);
+    expect(url).toBe(RESEND_SEND_URL);
     expect(init?.method).toBe("POST");
     const headers = init?.headers as Record<string, string>;
-    expect(headers.Authorization).toBe(`Basic ${Buffer.from("key:secret").toString("base64")}`);
-    const body = JSON.parse(String(init?.body)) as { Messages: Array<Record<string, unknown>> };
-    expect(body.Messages[0]).toMatchObject({
-      From: { Email: "from@example.com" },
-      To: [{ Email: "to@example.com" }],
-      ReplyTo: { Email: "test@example.com", Name: "Test Portage" },
-      CustomID: "req-1",
+    expect(headers.Authorization).toBe("Bearer key");
+    expect(headers["Idempotency-Key"]).toBe("contact-req-1");
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      from: "Portfolio <from@example.com>",
+      to: ["to@example.com"],
+      reply_to: "test@example.com",
     });
+    expect(String(body.subject)).toContain("Test Portage");
 
     const events = await readEvents(path.join(dir, "nested", "data"));
     expect(events.map((event) => event.type)).toEqual(["request", "outcome"]);
     expect(events[1]).toMatchObject({ outcome: "delivered", providerStatus: 200 });
   });
 
-  it("live: answers an error and records the provider's status when Mailjet refuses", async () => {
+  it("live: answers an error and records the provider's status when Resend refuses", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => new Response("{}", { status: 401 }));
     const result = await handleContact(parse(valid), liveConfig(fetchImpl));
     expect(result).toEqual({ ok: false, id: "req-1", reason: "provider" });
@@ -234,13 +233,13 @@ describe("contact store and handler", () => {
     expect(events[1]).toMatchObject({ outcome: "failed", providerStatus: 401 });
   });
 
-  it("live: a 200 whose message is not a success is a failure", async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ Messages: [{ Status: "error" }] }));
+  it("live: a 200 without the id of the email is a failure", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({}));
     const result = await handleContact(parse(valid), liveConfig(fetchImpl));
     expect(result).toMatchObject({ ok: false, reason: "provider" });
   });
 
-  it("live: answers an error when Mailjet does not answer in time", async () => {
+  it("live: answers an error when Resend does not answer in time", async () => {
     const fetchImpl = vi.fn<typeof fetch>(
       (_url, init) =>
         new Promise<Response>((_resolve, reject) => {
@@ -253,12 +252,12 @@ describe("contact store and handler", () => {
     expect(events[1]).toMatchObject({ outcome: "failed", providerStatus: "timeout" });
   });
 
-  it("live: answers an error when a Mailjet variable is missing, after keeping the request", async () => {
+  it("live: answers an error when a Resend variable is missing, after keeping the request", async () => {
     const fetchImpl = vi.fn<typeof fetch>();
     const config = liveConfig(fetchImpl);
     const result = await handleContact(parse(valid), {
       ...config,
-      mailjet: { ...config.mailjet, apiSecret: undefined },
+      resend: { ...config.resend, apiKey: undefined },
     });
     expect(result).toEqual({ ok: false, id: "req-1", reason: "config" });
     expect(fetchImpl).not.toHaveBeenCalled();

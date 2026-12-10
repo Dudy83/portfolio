@@ -1,7 +1,7 @@
 import { budgetChoices, contactEmailCopy as copy, topicChoices } from "@/data/contact";
 import type { StoredRequest } from "@/lib/contact/store";
 
-export const MAILJET_SEND_URL = "https://api.mailjet.com/v3.1/send";
+export const RESEND_SEND_URL = "https://api.resend.com/emails";
 export const DEFAULT_MAIL_TIMEOUT_MS = 10_000;
 
 export interface ContactMessage {
@@ -13,7 +13,7 @@ export interface ContactMessage {
 
 export interface MailConfig {
   apiKey: string;
-  apiSecret: string;
+  /** Sender on a domain verified at Resend, as an address or as `Name <address>`. */
   from: string;
   to: string;
   timeoutMs?: number;
@@ -95,33 +95,32 @@ export function buildContactMessage(request: StoredRequest, id: string, received
   };
 }
 
-/** Sends one message through the Mailjet Send API v3.1 (basic authentication, JSON body). */
-export async function sendWithMailjet(
+/** Sends one message through the Resend API (bearer key, JSON body, one idempotency key per request). */
+export async function sendWithResend(
   message: ContactMessage,
   id: string,
   config: MailConfig,
 ): Promise<SendResult> {
   const fetchImpl = config.fetchImpl ?? fetch;
-  const auth = Buffer.from(`${config.apiKey}:${config.apiSecret}`).toString("base64");
   const body = {
-    Messages: [
-      {
-        From: { Email: config.from },
-        To: [{ Email: config.to }],
-        ReplyTo: { Email: message.replyTo.email, Name: message.replyTo.name },
-        Subject: message.subject,
-        TextPart: message.text,
-        HTMLPart: message.html,
-        CustomID: id,
-      },
-    ],
+    from: config.from,
+    to: [config.to],
+    reply_to: message.replyTo.email,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
   };
 
   let response: Response;
   try {
-    response = await fetchImpl(config.endpoint ?? MAILJET_SEND_URL, {
+    response = await fetchImpl(config.endpoint ?? RESEND_SEND_URL, {
       method: "POST",
-      headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json",
+        // A retry of the same request never sends a second email.
+        "Idempotency-Key": `contact-${id}`,
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(config.timeoutMs ?? DEFAULT_MAIL_TIMEOUT_MS),
     });
@@ -133,14 +132,12 @@ export async function sendWithMailjet(
   if (!response.ok) {
     return { ok: false, status: response.status };
   }
-  // A 2xx only means the request was accepted: the message itself must report "success".
+  // An accepted email comes back with its id: without one, treat the answer as a refusal.
   const payload: unknown = await response.json().catch(() => null);
-  const messages =
-    payload && typeof payload === "object" && "Messages" in payload
-      ? (payload as { Messages: unknown }).Messages
-      : null;
-  const first: unknown = Array.isArray(messages) ? messages[0] : null;
-  const status =
-    first && typeof first === "object" && "Status" in first ? (first as { Status: unknown }).Status : null;
-  return status === "success" ? { ok: true, status: response.status } : { ok: false, status: "rejected" };
+  const accepted =
+    payload !== null &&
+    typeof payload === "object" &&
+    "id" in payload &&
+    typeof (payload as { id: unknown }).id === "string";
+  return accepted ? { ok: true, status: response.status } : { ok: false, status: "rejected" };
 }

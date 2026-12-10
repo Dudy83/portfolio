@@ -21,8 +21,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       CANONICAL_HOST: ${CANONICAL_HOST:-guillaume-zehren.com}
       MAIL_MODE: ${MAIL_MODE:-live}
-      MAILJET_API_KEY: ${MAILJET_API_KEY:?set MAILJET_API_KEY in .env}
-      MAILJET_API_SECRET: ${MAILJET_API_SECRET:?set MAILJET_API_SECRET in .env}
+      RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
       CONTACT_FROM_EMAIL: ${CONTACT_FROM_EMAIL:?set CONTACT_FROM_EMAIL in .env}
       CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:?set CONTACT_TO_EMAIL in .env}
     ports:

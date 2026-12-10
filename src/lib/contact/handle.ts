@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { buildContactMessage, sendWithMailjet } from "@/lib/contact/mail";
+import { buildContactMessage, sendWithResend } from "@/lib/contact/mail";
 import type { ContactRequest } from "@/lib/contact/schema";
 import { appendContactEvent, type ContactEvent, type StoredRequest } from "@/lib/contact/store";
 
@@ -9,9 +9,8 @@ export type MailMode = "live" | "dry-run";
 export interface ContactConfig {
   mode: MailMode;
   dataDir: string;
-  mailjet: {
+  resend: {
     apiKey?: string | undefined;
-    apiSecret?: string | undefined;
     from?: string | undefined;
     to?: string | undefined;
   };
@@ -34,7 +33,7 @@ function defaultLog(entry: { id: string; status: string }): void {
 
 /**
  * Handles one validated contact request: a filled honeypot is answered with a success and nothing else;
- * otherwise the request is kept in the safety copy, then sent through Mailjet (`live`) or not (`dry-run`).
+ * otherwise the request is kept in the safety copy, then sent through Resend (`live`) or not (`dry-run`).
  */
 export async function handleContact(input: ContactRequest, config: ContactConfig): Promise<ContactResult> {
   const log = config.log ?? defaultLog;
@@ -71,8 +70,8 @@ export async function handleContact(input: ContactRequest, config: ContactConfig
     return { ok: true, id };
   }
 
-  const { apiKey, apiSecret, from, to } = config.mailjet;
-  if (!apiKey || !apiSecret || !from || !to) {
+  const { apiKey, from, to } = config.resend;
+  if (!apiKey || !from || !to) {
     await record({
       type: "outcome",
       id,
@@ -85,9 +84,8 @@ export async function handleContact(input: ContactRequest, config: ContactConfig
   }
 
   const message = buildContactMessage(request, id, receivedAt);
-  const sent = await sendWithMailjet(message, id, {
+  const sent = await sendWithResend(message, id, {
     apiKey,
-    apiSecret,
     from,
     to,
     ...(config.timeoutMs !== undefined && { timeoutMs: config.timeoutMs }),
