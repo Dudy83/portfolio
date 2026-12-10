@@ -1,0 +1,25 @@
+/* Cascade order: Tailwind theme and utilities around the site's own layers.
+   - `site`: the validated design system (tokens, base, navigation, hero, kit), see site.css.
+   - `sections`: the styles of each section or island (write them inside `@layer sections { ... }`).
+   Tailwind's preflight is NOT loaded: the site ships its own base rules. With Tailwind utilities,
+   set `border-solid` explicitly when you need a border. */
+@layer theme, base, components, site, sections, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./site.css";
+
+@theme inline {
+  --color-page: #f7f7f4;
+  --color-page-2: #efefea;
+  --color-ink: #0c0c0d;
+  --color-muted: #5c5f66;
+  --color-lime: #c8f31d;
+  --color-night: #0c0c0d;
+  --color-card: #151517;
+  --color-on-night: #f7f7f4;
+  --color-muted-night: #9c9fa7;
+  --color-error: #b3261e;
+  --font-display: 'Clash Display', 'Switzer', system-ui, sans-serif;
+  --font-sans: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-site: cubic-bezier(0.16, 1, 0.3, 1);
+}
